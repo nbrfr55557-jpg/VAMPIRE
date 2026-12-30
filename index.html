@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VAMPIRE HAD">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="/VAMPIRE/manifest.json">
+<title>VAMPIRE HAD</title>
+<style>
+  :root {
+    --navy: #0d1b2a; --navy2: #1b2a3e; --navy3: #243447;
+    --accent: #00d4ff; --accent2: #00ff9d; --yellow: #ffd60a;
+    --red: #ff4757; --text: #e8f4fd; --muted: #a3bdd2;
+    --border: rgba(var(--accent-rgb),0.2); --input-bg: rgba(var(--yellow-rgb),0.08);
+    --result-bg: rgba(var(--accent2-rgb),0.07);
+    --strip:#101f30; --nok:#ff6b78; --warn:#ffb83d;
+    --accent-rgb:0,212,255; --accent2-rgb:0,255,157; --yellow-rgb:255,214,10; --red-rgb:255,71,87; --warn-rgb:255,184,61;
+  }
+  /* ── Thème nuit : noir et vert adouci ── */
+  html[data-theme="nuit"] {
+    --navy:#030604; --navy2:#09110b; --navy3:#0f1c12;
+    --accent:#4f9a66; --accent2:#7cc08f; --yellow:#b9c67c;
+    --red:#dc665c; --text:#b9cdbe; --muted:#7f9a87;
+    --strip:#050b07; --nok:#e0726a; --warn:#cfa05a;
+    --accent-rgb:79,154,102; --accent2-rgb:124,192,143; --yellow-rgb:185,198,124; --red-rgb:220,102,92; --warn-rgb:207,160,90;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Arial Narrow','Helvetica Neue Condensed','Roboto Condensed',Arial,sans-serif;
+    letter-spacing: 0.01em; background: var(--navy); color: var(--text);
+    min-height: 100vh; padding-bottom: 2rem;
+    background-image: radial-gradient(ellipse at 20% 0%,rgba(var(--accent-rgb),0.06) 0%,transparent 60%),
+      radial-gradient(ellipse at 80% 100%,rgba(var(--accent2-rgb),0.04) 0%,transparent 50%);
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    padding-top: env(safe-area-inset-top);
+    background: var(--navy);
+  }
+  header {
+    background: linear-gradient(135deg,var(--navy2),var(--navy3));
+    border-bottom: 2px solid var(--accent); padding:0.55rem 1rem 0.5rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  header h1 { font-size:1.3rem; font-weight:900; letter-spacing:0.08em; color:var(--accent); text-transform:uppercase; line-height:1; }
+  header p { font-size:0.75rem; color:var(--muted); letter-spacing:0.05em; margin-top:0.2rem; font-family:ui-monospace,'SF Mono','Courier New',monospace; }
+  .header-badge { font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:0.75rem; letter-spacing:0.15em; color:var(--accent); border:1px solid rgba(var(--accent-rgb),0.4); border-radius:4px; padding:0.15rem 0.4rem; white-space:nowrap; }
+  .tab-bar {
+    display:flex; background:var(--navy2);
+    border-bottom:2px solid var(--accent);
+    overflow-x:hidden; scrollbar-width:none;
+    gap:0; padding:0;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .tab-bar::-webkit-scrollbar { display:none; }
+  .tab-btn {
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:0.2rem; padding:0.5rem 0.1rem 0.45rem; min-width:0;
+    font-family:Arial,sans-serif;
+    font-size:0.8rem; font-weight:700; letter-spacing:0;
+    color:var(--muted); background:transparent; border:none;
+    border-bottom:3px solid transparent; cursor:pointer; white-space:nowrap;
+    transition:color 0.18s, border-color 0.18s, background 0.18s;
+    -webkit-tap-highlight-color:transparent; position:relative;
+  }
+  .tab-btn .tab-icon { font-size:1.25rem; line-height:1; transition:transform 0.2s,filter 0.2s; filter:grayscale(0.4) opacity(0.75); }
+  .tab-btn .tab-label { line-height:1; }
+  .tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); background:linear-gradient(180deg,transparent,rgba(var(--accent-rgb),0.06)); }
+  .tab-btn.active .tab-icon { filter:grayscale(0) opacity(1); transform:scale(1.1); }
+  .tab-btn:hover:not(.active) { color:var(--text); background:rgba(255,255,255,0.03); }
+  .tab-btn:hover:not(.active) .tab-icon { filter:grayscale(0.2) opacity(0.75); }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+  .content { padding:1rem; display:flex; flex-direction:column; gap:0.8rem; }
+  .section { background:var(--navy2); border-radius:10px; border:1px solid var(--border); overflow:hidden; }
+  .section-header {
+    background:linear-gradient(90deg,var(--navy3),rgba(var(--accent-rgb),0.05));
+    padding:0.5rem 1rem; font-size:0.75rem; font-weight:700; letter-spacing:0.15em;
+    text-transform:uppercase; color:var(--accent); border-bottom:1px solid var(--border);
+    font-family:ui-monospace,'SF Mono','Courier New',monospace;
+  }
+  input[type="number"] {
+    background:var(--input-bg); border:1.5px solid rgba(var(--yellow-rgb),0.5); border-radius:6px;
+    color:var(--yellow); font-family:ui-monospace,'SF Mono','Courier New',monospace;
+    font-size:1rem; text-align:center; padding:0.3rem 0.5rem; width:90px; outline:none;
+    -moz-appearance:textfield; transition:border-color 0.2s,background 0.2s;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance:none; }
+  input[type="number"]:focus { border-color:var(--yellow); background:rgba(var(--yellow-rgb),0.14); }
+  .input-warn-icon { display:none; font-size:0.85rem; margin-left:0.35rem; color:var(--warn); vertical-align:middle; }
+  .input-warn-icon.visible { display:inline; }
+
+  /* ── PERFO HAD ── */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid rgba(255,255,255,.04)}
+  .grid2:last-child{border-bottom:none}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid rgba(255,255,255,.04)}
+  .grid3:last-child{border-bottom:none}
+  .cell{padding:.55rem .7rem;border-right:1px solid rgba(255,255,255,.04);display:flex;flex-direction:column;gap:.15rem}
+  .cell:last-child{border-right:none}
+  .cell-label{font-size:0.75rem;color:var(--muted);font-family:ui-monospace,'SF Mono','Courier New',monospace;letter-spacing:.05em;text-transform:uppercase}
+  .cell-unit{font-size:0.75rem;color:var(--muted);font-family:ui-monospace,'SF Mono','Courier New',monospace}
+  .section select{background:var(--input-bg);border:1.5px solid rgba(var(--yellow-rgb),.5);border-radius:6px;color:var(--yellow);font-family:ui-monospace,'SF Mono','Courier New',monospace;font-size:.9rem;padding:.25rem .4rem;width:100%;outline:none;transition:border-color .15s,background .15s;cursor:pointer;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+  .section select:focus{border-color:var(--yellow);background:rgba(var(--yellow-rgb),.14)}
+  .section select option{background:var(--navy2);color:var(--text)}
+  .pylones-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+  .pylon-col{border-right:1px solid rgba(255,255,255,.06);overflow:hidden}
+  .pylon-col:last-child{border-right:none}
+  .pylon-header{background:linear-gradient(90deg,var(--navy3),rgba(var(--accent-rgb),.05));padding:.4rem .5rem;font-size:0.75rem;font-weight:700;letter-spacing:.1em;color:var(--accent);text-align:center;font-family:ui-monospace,'SF Mono','Courier New',monospace;border-bottom:1px solid rgba(255,255,255,.06);text-transform:uppercase}
+  .pylon-cell{padding:.45rem .5rem;border-bottom:1px solid rgba(255,255,255,.04)}
+  .pylon-cell input[type="number"] { width:100%; max-width:100%; padding:0.25rem 0.4rem; }
+  .pylon-cell:last-child{border-bottom:none}
+  .pylon-label{font-size:0.75rem;color:var(--muted);font-family:ui-monospace,'SF Mono','Courier New',monospace;margin-bottom:.2rem}
+  .canon-row{display:grid;grid-template-columns:1fr 1fr 1fr;padding:.5rem .7rem;gap:.5rem;border-bottom:1px solid rgba(255,255,255,.04);align-items:end}
+  .result-sub-row{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid rgba(255,255,255,.04)}
+  .result-sub-row:last-child{border-bottom:none}
+  .result-sub-cell{padding:.55rem .9rem;border-right:1px solid rgba(255,255,255,.04)}
+  .result-sub-cell:last-child{border-right:none}
+  .rs-label{font-size:0.75rem;color:var(--muted);font-family:ui-monospace,'SF Mono','Courier New',monospace;text-transform:uppercase;letter-spacing:.05em}
+  .rs-val{font-family:ui-monospace,'SF Mono','Courier New',monospace;font-size:1rem;color:var(--accent);margin-top:.15rem}
+  .masse-totale-row{background:rgba(var(--accent2-rgb),.05);padding:.7rem .9rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.04)}
+  .mt-label{font-size:.9rem;font-weight:700;color:var(--accent2)}
+  .mt-val{font-family:ui-monospace,'SF Mono','Courier New',monospace;font-size:1.8rem;color:var(--accent2)}
+  .mt-val span{font-size:.8rem;color:var(--muted);margin-left:.2rem}
+  .hv-section{border-color:rgba(var(--red-rgb),.2)!important}
+  .hv-section .section-header{color:var(--red)!important;background:linear-gradient(90deg,var(--navy3),rgba(var(--red-rgb),.04))!important;border-color:rgba(var(--red-rgb),.15)!important}
+  .hv-diagram{position:relative;height:160px;border-top:1px solid rgba(255,255,255,.04);background:rgba(0,0,0,.2);margin:0}
+  .hv-kp{position:absolute;display:flex;flex-direction:column;gap:.15rem}
+  .hv-kp-label{font-size:0.75rem;color:var(--muted);font-family:ui-monospace,'SF Mono','Courier New',monospace;text-transform:uppercase;letter-spacing:.06em}
+  .hv-kp-val{font-family:ui-monospace,'SF Mono','Courier New',monospace;font-size:1.1rem;color:var(--red);font-weight:700}
+  .hv-kp-val span{font-size:0.75rem;color:var(--muted);font-weight:400}
+  .hv-kp.top-left{top:.7rem;left:.9rem}
+  .hv-kp.mid-right{top:50%;right:.9rem;transform:translateY(-50%);text-align:right;align-items:flex-end}
+  .hv-kp.bot-left{bottom:.7rem;left:.9rem}
+  .perfo-inputs { display:grid; grid-template-columns:1fr 1fr; gap:0; border-bottom:1px solid rgba(255,255,255,.04); }
+  .perfo-input-cell { padding:.6rem .8rem; border-right:1px solid rgba(255,255,255,.04); display:flex; flex-direction:column; gap:.2rem; }
+  .perfo-input-cell:last-child { border-right:none; }
+  .perfo-result-row { display:flex; align-items:center; justify-content:space-between; padding:.65rem 1rem; border-bottom:1px solid rgba(255,255,255,.04); }
+  .perfo-result-row:last-child { border-bottom:none; }
+  .perfo-result-label { font-size:.85rem; font-weight:700; color:var(--text); }
+  .perfo-result-label small { display:block; font-size:0.75rem; color:var(--muted); font-weight:400; font-family:ui-monospace,'SF Mono','Courier New',monospace; }
+  .perfo-result-val { font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:1.4rem; font-weight:400; letter-spacing:.05em; }
+  .perfo-ok { color:var(--accent2); }
+  .perfo-warn { color:var(--red); }
+  .perfo-badge { font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:0.75rem; font-weight:700; padding:.15rem .4rem; border-radius:3px; margin-left:.5rem; }
+  .perfo-badge.ok { background:rgba(var(--accent2-rgb),.12); color:var(--accent2); border:1px solid rgba(var(--accent2-rgb),.3); }
+  .perfo-badge.nok { background:rgba(var(--red-rgb),.12); color:var(--red); border:1px solid rgba(var(--red-rgb),.3); }
+
+  /* ── Toggle FAS ── */
+  .fas-section { border-color:rgba(var(--yellow-rgb),0.25); }
+  .fas-section .section-header { color:var(--yellow); background:linear-gradient(90deg,var(--navy3),rgba(var(--yellow-rgb),0.05)); border-color:rgba(var(--yellow-rgb),0.15); }
+  .fas-toggle { display:grid; grid-template-columns:1fr 1fr; padding:.65rem .8rem; gap:.55rem; }
+  .fas-btn { font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:0.75rem; font-weight:700; letter-spacing:.08em; padding:.65rem .5rem; background:transparent; color:var(--muted); border:1.5px solid rgba(255,255,255,.1); border-radius:6px; cursor:pointer; transition:color .18s,background .18s,border-color .18s; -webkit-tap-highlight-color:transparent; text-transform:uppercase; }
+  .fas-btn:hover:not(.active) { color:var(--text); border-color:rgba(255,255,255,.2); }
+  .fas-btn.active { background:rgba(var(--yellow-rgb),.12); color:var(--yellow); border-color:var(--yellow); }
+  .fas-hint { padding:0 1rem .65rem; font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:0.75rem; color:var(--muted); letter-spacing:.04em; line-height:1.4; text-align:center; }
+
+  /* ── Ambiance sable (FAS activé) ── */
+  body, header, .tab-bar { transition: background-color .35s ease, background .35s ease, border-color .35s ease; }
+  body.fas-active {
+    background: #1c1812;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(212,165,116,0.14) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(184,140,90,0.09) 0%, transparent 50%);
+  }
+  body.fas-active header { background: linear-gradient(135deg, #2a241b, #3a3326); border-bottom-color: #d4a574; }
+  body.fas-active header h1 { color: #d4a574; }
+  body.fas-active .header-badge { color: #d4a574; border-color: rgba(212,165,116,0.4); }
+  body.fas-active .tab-bar { background: #2a241b; border-bottom-color: #d4a574; }
+  body.fas-active .tab-btn.active { color: #d4a574; border-bottom-color: #d4a574; background: linear-gradient(180deg,transparent,rgba(212,165,116,0.06)); }
+
+  /* Cards concernées par FAS — habillage sable quand actif */
+  .section { transition: background-color .35s ease, border-color .35s ease; }
+  .section .section-header { transition: color .35s ease, background .35s ease, border-color .35s ease; }
+  body.fas-active .hv-section,
+  body.fas-active .fas-affects {
+    background: #221c14;
+    border-color: rgba(212,165,116,0.3);
+  }
+  body.fas-active .hv-section .section-header,
+  body.fas-active .fas-affects .section-header {
+    color: #d4a574 !important;
+    background: linear-gradient(90deg, #2a241b, rgba(212,165,116,0.06)) !important;
+    border-color: rgba(212,165,116,0.2) !important;
+  }
+  body.fas-active .hv-section .hv-kp-val { color: #e0b87e; }
+  body.fas-active .fas-affects .perfo-ok { color: #b8d4a8; }
+
+  /* ── Bandeau fixe Perfo ── */
+  .perfo-strip { display:none; grid-template-columns:repeat(4,1fr); background:var(--strip); border-bottom:1px solid var(--border); box-shadow:0 6px 14px rgba(0,0,0,.35); }
+  .perfo-strip.show { display:grid; }
+  .ps-cell { padding:.35rem .2rem .4rem; text-align:center; border-right:1px solid rgba(255,255,255,.08); min-width:0; }
+  .ps-cell:last-child { border-right:none; }
+  .ps-label { font-size:.75rem; color:var(--muted); white-space:nowrap; }
+  .ps-val { font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:1.1rem; font-weight:700; white-space:nowrap; color:var(--text); }
+  .ps-val.ok { color:var(--accent2); } .ps-val.nok { color:var(--nok); } .ps-val.na { color:var(--muted); }
+  body.fas-active .perfo-strip { background:#221c14; border-color:rgba(212,165,116,.3); }
+  .masse-totale-row.over { background:rgba(var(--red-rgb),.12); }
+  .masse-totale-row.over .mt-label, .masse-totale-row.over .mt-val { color:var(--nok); }
+  .mt-label small { display:block; font-size:.75rem; font-weight:700; margin-top:.15rem; }
+  .cell { min-width:0; } .cell input[type="number"] { max-width:100%; }
+  .unit-wrap { display:flex; gap:.35rem; align-items:center; }
+  .unit-wrap input[type="number"] { flex:0 1 90px; min-width:0; padding-left:.2rem; padding-right:.2rem; }
+  .unit-wrap .cell-unit { flex:none; font-size:.85rem; }
+  .sign-btn { flex:none; width:44px; height:44px; margin:-6px 0; border-radius:8px; border:1.5px solid rgba(var(--yellow-rgb),.5); background:transparent; color:var(--yellow); font-size:1.25rem; font-weight:700; cursor:pointer; }
+  .pylon-max { font-size:.75rem; color:var(--muted); margin-top:.2rem; }
+  .pylon-max.hit { color:var(--warn); font-weight:700; }
+  .domaine-note { display:none; padding:.55rem 1rem; font-size:.8rem; font-weight:700; color:var(--warn); border-top:1px solid rgba(var(--warn-rgb),.25); }
+  .domaine-note.show { display:block; }
+  .domaine-note.bad { color:var(--nok); }
+
+  /* ── Bannière mise à jour ── */
+  #update-banner {
+    display:none; position:fixed; bottom:1.2rem; left:50%; transform:translateX(-50%);
+    z-index:9999; background:var(--navy3); border:1.5px solid var(--accent);
+    border-radius:10px; padding:0.7rem 1.1rem; box-shadow:0 4px 24px rgba(0,0,0,0.5);
+    display:none; align-items:center; gap:0.8rem; white-space:nowrap;
+    font-family:ui-monospace,'SF Mono','Courier New',monospace;
+  }
+  #update-banner.show { display:flex; }
+  #update-banner span { font-size:0.78rem; color:var(--text); letter-spacing:0.05em; }
+  #update-banner button {
+    background:var(--accent); color:#000; border:none; border-radius:6px;
+    font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:0.75rem;
+    font-weight:700; letter-spacing:0.08em; padding:0.35rem 0.8rem; cursor:pointer;
+  }  /* ── COORD — convertisseur secondes ↔ millièmes ── */
+  .coord-conv { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:0.6rem; padding:1.2rem 1rem; }
+  .coord-field { display:flex; flex-direction:column; align-items:center; gap:0.4rem; }
+  .coord-field-label { font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:0.75rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); text-align:center; }
+  .coord-field-label strong { color:var(--accent); display:block; font-size:0.78rem; letter-spacing:0.1em; margin-bottom:0.15rem; }
+  input.coord-input { width:100%; height:60px; font-size:1.8rem; font-weight:700; background:rgba(var(--yellow-rgb),0.12); border:2px solid rgba(var(--yellow-rgb),0.7); border-radius:8px; color:var(--yellow); font-family:ui-monospace,'SF Mono','Courier New',monospace; text-align:center; padding:0.3rem 0.4rem; outline:none; -moz-appearance:textfield; transition:border-color 0.2s,background 0.2s,box-shadow 0.2s; }
+  input.coord-input::-webkit-outer-spin-button, input.coord-input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  input.coord-input:focus { border-color:var(--yellow); background:rgba(var(--yellow-rgb),0.2); box-shadow:0 0 0 3px rgba(var(--yellow-rgb),0.15); }
+  input.coord-input.invalid { border-color:var(--red); background:rgba(var(--red-rgb),0.15); color:var(--red); }
+  .coord-arrow { font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:1.4rem; color:var(--accent); text-align:center; user-select:none; }
+  .coord-unit { font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:0.75rem; color:var(--muted); letter-spacing:0.1em; }
+  .coord-hint { padding:0.6rem 1rem 1rem; font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:0.75rem; color:var(--muted); text-align:center; letter-spacing:0.05em; line-height:1.5; }
+  .coord-table-wrap { padding:0.4rem 0.6rem 0.8rem; }
+  .coord-table { width:100%; border-collapse:collapse; font-family:ui-monospace,'SF Mono','Courier New',monospace; font-size:0.78rem; }
+  .coord-table th { background:var(--navy3); color:var(--accent); font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; padding:0.5rem 0.3rem; border-bottom:1.5px solid var(--border); text-align:center; }
+  .coord-table td { padding:0.32rem 0.3rem; text-align:center; border-bottom:1px solid rgba(255,255,255,0.04); color:var(--text); }
+  .coord-table td.sec { color:var(--yellow); font-weight:700; }
+  .coord-table td.mil { color:var(--accent2); }
+  .coord-table tr:hover td { background:rgba(var(--accent-rgb),0.05); }
+
+  header h1 { white-space:nowrap; }
+  @media (max-width:389px) { header { padding-left:.7rem; padding-right:.7rem; } header h1 { font-size:1.08rem; letter-spacing:.04em; } .header-badge { letter-spacing:.05em; } .head-right { gap:.4rem; } }
+  /* ── Page qui tient à l'écran ── */
+  html { overscroll-behavior-y:none; }
+  body.fit-tab { padding-bottom:0; min-height:0; }
+  .emo { display:inline-block; }
+  html[data-theme="nuit"] .emo { filter:grayscale(1) sepia(1) hue-rotate(80deg) saturate(1.3) brightness(.85); }
+  html[data-theme="nuit"] .emo-saisie { filter:saturate(.45) brightness(.8) hue-rotate(12deg); }
+  html[data-theme="nuit"] .tab-btn .tab-icon { filter:grayscale(1) sepia(1) hue-rotate(80deg) saturate(1.3) brightness(.85) opacity(.7); }
+  html[data-theme="nuit"] .tab-btn.active .tab-icon { filter:grayscale(1) sepia(1) hue-rotate(80deg) saturate(1.3) brightness(.85) brightness(1.15); }
+  .head-right { display:flex; align-items:center; gap:.6rem; flex:none; }
+  .theme-btn { width:44px; height:44px; margin:-4px 0; border-radius:10px; border:1.5px solid rgba(var(--accent-rgb),.4); background:transparent; font-size:1.25rem; line-height:1; cursor:pointer; }
+  body.fas-active .theme-btn { border-color:rgba(212,165,116,.4); }
+</style>
+<script>try{if(localStorage.getItem('theme_vampire')==='nuit')document.documentElement.dataset.theme='nuit';}catch(e){}</script>
+</head>
+<body>
+
+<div class="topbar">
+<header>
+  <div>
+    <h1><span class="emo">🚁</span> OUTILS TIGRE</h1>
+    <p>Compléter les cases <span class="emo emo-saisie">🟡</span></p>
+  </div>
+  <div class="head-right">
+    <div class="header-badge">HAD · V19</div>
+    <button type="button" class="theme-btn" id="theme_btn" onclick="toggleTheme()"><span class="emo" id="theme_ico">🌙</span></button>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('perfo',this)">
+    <span class="tab-icon">🚁</span>
+    <span class="tab-label">Perfo</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('coord',this)">
+    <span class="tab-icon">🧭</span>
+    <span class="tab-label">Coord</span>
+  </button>
+</div>
+<div class="perfo-strip show" id="perfo_strip">
+  <div class="ps-cell"><div class="ps-label">Masse kg</div><div class="ps-val" id="ps_masse">—</div></div>
+  <div class="ps-cell"><div class="ps-label">DES max</div><div class="ps-val" id="ps_des">—</div></div>
+  <div class="ps-cell"><div class="ps-label">HES max</div><div class="ps-val" id="ps_hes">—</div></div>
+  <div class="ps-cell"><div class="ps-label">VZ ft/min</div><div class="ps-val" id="ps_vz">—</div></div>
+</div>
+</div>
+
+<!-- ONGLET PERFO HAD -->
+<div id="tab-perfo" class="tab-panel active">
+<div class="content">
+
+  <div class="section">
+    <div class="section-header"><span class="emo">⚖️</span> Masses de base</div>
+    <div class="grid3">
+      <div class="cell"><div class="cell-label">Aircraft<span class="input-warn-icon" id="warn_masse_machine">⚠️</span></div><div class="unit-wrap"><input type="number" inputmode="numeric" id="masse_machine" value="4100" oninput="calcPerfo()"><span class="cell-unit">kg</span></div></div>
+      <div class="cell"><div class="cell-label">Pilote<span class="input-warn-icon" id="warn_masse_pilote">⚠️</span></div><div class="unit-wrap"><input type="number" inputmode="numeric" id="masse_pilote" value="90" oninput="calcPerfo()"><span class="cell-unit">kg</span></div></div>
+      <div class="cell"><div class="cell-label">Gunner<span class="input-warn-icon" id="warn_masse_gunner">⚠️</span></div><div class="unit-wrap"><input type="number" inputmode="numeric" id="masse_gunner" value="90" oninput="calcPerfo()"><span class="cell-unit">kg</span></div></div>
+    </div>
+    <div class="grid2">
+      <div class="cell"><div class="cell-label">Masse soute<span class="input-warn-icon" id="warn_masse_soute">⚠️</span></div><div class="unit-wrap"><input type="number" inputmode="numeric" id="masse_soute" value="10" oninput="calcPerfo()"><span class="cell-unit">kg</span></div></div>
+      <div class="cell"><div class="cell-label">TR0 principal<span class="input-warn-icon" id="warn_tro_princ">⚠️</span></div><div class="unit-wrap"><input type="number" inputmode="numeric" id="tro_princ" value="1360" oninput="calcPerfo()"><span class="cell-unit">L</span></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="emo">🚀</span> Emports</div>
+    <div class="pylones-grid">
+      <div class="pylon-col">
+        <div class="pylon-header">OL</div>
+        <div class="pylon-cell"><div class="pylon-label">Type</div>
+          <select id="emport_ol" onchange="changeEmport('ol');calcPerfo()">
+            <option value="VIDE">VIDE</option><option value="PLR12">PLR12</option><option value="PLM">PLM</option>
+          </select></div>
+        <div class="pylon-cell" id="cell_ol_mun" style="display:none"><div class="pylon-label" id="label_ol_mun">Nb</div><input type="number" inputmode="numeric" id="qte_ol" value="0" min="0" oninput="capQte('ol');calcPerfo()"><div class="pylon-max" id="max_ol"></div></div>
+        <div class="pylon-cell"><div class="pylon-label">Masse</div><div class="pylon-masse" id="masse_ol">0 <span style="font-size:0.75rem;color:var(--muted)">kg</span></div></div>
+      </div>
+      <div class="pylon-col">
+        <div class="pylon-header">IL</div>
+        <div class="pylon-cell"><div class="pylon-label">Type</div>
+          <select id="emport_il" onchange="changeEmport('il');calcPerfo()">
+            <option value="FERRY" selected>FERRY</option><option value="PLR22">PLR22</option><option value="CHAISE">CHAISE</option><option value="VIDE">VIDE</option>
+          </select></div>
+        <div class="pylon-cell" id="cell_il_mun"><div class="pylon-label" id="label_il_mun">QTE TR0</div><input type="number" inputmode="numeric" id="qte_il" value="365" min="0" oninput="capQte('il');calcPerfo()"><div class="pylon-max" id="max_il"></div></div>
+        <div class="pylon-cell"><div class="pylon-label">Masse</div><div class="pylon-masse" id="masse_il">— <span style="font-size:0.75rem;color:var(--muted)">kg</span></div></div>
+      </div>
+      <div class="pylon-col">
+        <div class="pylon-header">IR</div>
+        <div class="pylon-cell"><div class="pylon-label">Type</div>
+          <select id="emport_ir" onchange="changeEmport('ir');calcPerfo()">
+            <option value="FERRY" selected>FERRY</option><option value="PLR22">PLR22</option><option value="CHAISE">CHAISE</option><option value="VIDE">VIDE</option>
+          </select></div>
+        <div class="pylon-cell" id="cell_ir_mun"><div class="pylon-label" id="label_ir_mun">QTE TR0</div><input type="number" inputmode="numeric" id="qte_ir" value="365" min="0" oninput="capQte('ir');calcPerfo()"><div class="pylon-max" id="max_ir"></div></div>
+        <div class="pylon-cell"><div class="pylon-label">Masse</div><div class="pylon-masse" id="masse_ir">— <span style="font-size:0.75rem;color:var(--muted)">kg</span></div></div>
+      </div>
+      <div class="pylon-col">
+        <div class="pylon-header">OR</div>
+        <div class="pylon-cell"><div class="pylon-label">Type</div>
+          <select id="emport_or" onchange="changeEmport('or');calcPerfo()">
+            <option value="VIDE">VIDE</option><option value="PLR12">PLR12</option><option value="PLM">PLM</option>
+          </select></div>
+        <div class="pylon-cell" id="cell_or_mun" style="display:none"><div class="pylon-label" id="label_or_mun">Nb</div><input type="number" inputmode="numeric" id="qte_or" value="0" min="0" oninput="capQte('or');calcPerfo()"><div class="pylon-max" id="max_or"></div></div>
+        <div class="pylon-cell"><div class="pylon-label">Masse</div><div class="pylon-masse" id="masse_or">0 <span style="font-size:0.75rem;color:var(--muted)">kg</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="emo">🔫</span> Canon</div>
+    <div class="canon-row">
+      <div><div class="pylon-label" style="margin-bottom:.3rem">Nb obus<span class="input-warn-icon" id="warn_nb_obus">⚠️</span></div><input type="number" inputmode="numeric" id="nb_obus" value="0" min="0" oninput="calcPerfo()"></div>
+      <div><div class="pylon-label" style="margin-bottom:.3rem">Nb caissons<span class="input-warn-icon" id="warn_nb_caissons">⚠️</span></div><input type="number" inputmode="numeric" id="nb_caissons" value="4" min="0" oninput="calcPerfo()"></div>
+      <div><div class="pylon-label" style="margin-bottom:.3rem">Masse canon</div><div style="font-family:ui-monospace,'SF Mono','Courier New',monospace;font-size:1rem;color:var(--accent);padding:.25rem 0" id="masse_canon">—</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="emo">📊</span> Récapitulatif masse</div>
+    <div class="result-sub-row" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="result-sub-cell"><div class="rs-label">TR0 total</div><div class="rs-val" id="tro_tot">—<span style="font-size:0.75rem;color:var(--muted)"> L</span></div></div>
+      <div class="result-sub-cell"><div class="rs-label">Masse TR0</div><div class="rs-val" id="masse_tro">—<span style="font-size:0.75rem;color:var(--muted)"> kg</span></div></div>
+      <div class="result-sub-cell"><div class="rs-label">Jettison</div><div class="rs-val" id="masse_jettison">—<span style="font-size:0.75rem;color:var(--muted)"> kg</span></div></div>
+    </div>
+    <div class="masse-totale-row" id="mt_row">
+      <div class="mt-label">Masse totale<small id="mt_note"></small></div>
+      <div class="mt-val" id="masse_totale">—<span>kg</span></div>
+    </div>
+  </div>
+
+  <div class="section fas-section">
+    <div class="section-header"><span class="emo">⚙️</span> Configuration FAS</div>
+    <div class="fas-toggle">
+      <button class="fas-btn active" id="fas_off" onclick="setFasMode(false)">Standard</button>
+      <button class="fas-btn" id="fas_on" onclick="setFasMode(true)">FAS installés</button>
+    </div>
+    <div class="fas-hint">Affecte H/V, performances HES/DES et VZ OEI INT ci-dessous</div>
+  </div>
+
+  <div class="section hv-section">
+    <div class="section-header"><span class="emo">📈</span> Diagramme H/V Zone 7</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid rgba(var(--red-rgb),.1)">
+      <div style="padding:.7rem .9rem;border-right:1px solid rgba(var(--red-rgb),.1);display:flex;flex-direction:column;gap:.2rem">
+        <div class="hv-kp-label">V1 <span class="emo">🚀</span></div>
+        <div class="hv-kp-val" id="hv_vmax">—<span> kt</span></div>
+      </div>
+      <div style="padding:.7rem .9rem;border-right:1px solid rgba(var(--red-rgb),.1);display:flex;flex-direction:column;gap:.2rem">
+        <div class="hv-kp-label">HHP <span class="emo">🐦‍⬛</span></div>
+        <div class="hv-kp-val" id="hv_hmax">—<span> ft</span></div>
+      </div>
+      <div style="padding:.7rem .9rem;display:flex;flex-direction:column;gap:.2rem">
+        <div class="hv-kp-label">LHP <span class="emo">🐊</span></div>
+        <div class="hv-kp-val" id="hv_hmin">—<span> ft</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section fas-affects">
+    <div class="section-header"><span class="emo">🌡️</span> Performances — Masse max admissible</div>
+    <div class="perfo-inputs">
+      <div class="perfo-input-cell">
+        <div class="cell-label">Température<span class="input-warn-icon" id="warn_p_temp">⚠️</span></div>
+        <div class="unit-wrap"><input type="number" inputmode="numeric" id="p_temp" value="20" step="any" oninput="calcPerfo()"><span class="cell-unit">°C</span><button type="button" class="sign-btn" onclick="toggleTempSign()" aria-label="Changer le signe de la température">±</button></div>
+      </div>
+      <div class="perfo-input-cell">
+        <div class="cell-label">Altitude densité<span class="input-warn-icon" id="warn_p_alti">⚠️</span></div>
+        <div class="unit-wrap"><input type="number" inputmode="numeric" id="p_alti" value="1500" min="0" max="11123" step="any" oninput="calcPerfo()"><span class="cell-unit">ft</span></div>
+        <div class="cell-unit">max 11 123 ft</div>
+      </div>
+    </div>
+    <div class="domaine-note" id="domaine_note"></div>
+    <div class="perfo-result-row">
+      <div class="perfo-result-label">Stationnaire DES<small>dans l'effet de sol</small></div>
+      <div style="display:flex;align-items:baseline;gap:.3rem">
+        <div class="perfo-result-val" id="p_des_val">—</div>
+        <span id="p_des_badge"></span>
+      </div>
+    </div>
+    <div class="perfo-result-row">
+      <div class="perfo-result-label">Stationnaire HES<small>hors effet de sol</small></div>
+      <div style="display:flex;align-items:baseline;gap:.3rem">
+        <div class="perfo-result-val" id="p_hes_val">—</div>
+        <span id="p_hes_badge"></span>
+      </div>
+    </div>
+    <div style="padding:.6rem 1rem;background:rgba(var(--yellow-rgb),0.05);border-top:1px solid rgba(var(--yellow-rgb),0.15);font-family:ui-monospace,'SF Mono','Courier New',monospace;font-size:0.75rem;color:var(--muted);line-height:1.5;">
+      <span class="emo">⚠️</span> Valeurs obtenues par interpolation linéaire pour des valeurs d'altitude comprises entre 0 et 11 000 ft, prolongée jusqu'à 11 123 ft — la consultation des courbes officielles reste de rigueur.
+    </div>
+  </div>
+
+  <div class="section fas-affects">
+    <div class="section-header"><span class="emo">📐</span> VZ OEI INT</div>
+    <div class="perfo-result-row" style="background:rgba(var(--accent-rgb),0.03)">
+      <div class="perfo-result-label">Vitesse verticale monomoteur<small id="vz_bloc_label">interpolée — temp et alti du bloc ci-dessus</small></div>
+      <div style="display:flex;align-items:baseline;gap:.4rem">
+        <div class="perfo-result-val" id="vz_val" style="font-size:2rem">—</div>
+        <span style="font-family:ui-monospace,'SF Mono','Courier New',monospace;font-size:.8rem;color:var(--muted)">ft/min</span>
+      </div>
+    </div>
+    <div class="perfo-result-row">
+      <div class="perfo-result-label">Altitude palier mono</div>
+      <div style="display:flex;align-items:baseline;gap:.4rem">
+        <div class="perfo-result-val" id="vz_alti50_val" style="font-size:1.4rem">—</div>
+      </div>
+    </div>
+    <div style="padding:.6rem 1rem;background:rgba(var(--yellow-rgb),0.05);border-top:1px solid rgba(var(--yellow-rgb),0.15);font-family:ui-monospace,'SF Mono','Courier New',monospace;font-size:0.75rem;color:var(--muted);line-height:1.5;">
+      <span class="emo">⚠️</span> Valeurs obtenues par interpolation linéaire — la consultation des courbes officielles reste de rigueur.
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ONGLET COORD -->
+<div id="tab-coord" class="tab-panel">
+<div class="content">
+
+  <div class="section">
+    <div class="section-header"><span class="emo">📋</span> Tableau de référence</div>
+    <div class="coord-table-wrap">
+      <table class="coord-table" id="coord_ref_table">
+        <thead>
+          <tr><th>Sec</th><th>Mill.</th><th>Sec</th><th>Mill.</th><th>Sec</th><th>Mill.</th><th>Sec</th><th>Mill.</th></tr>
+        </thead>
+        <tbody id="coord_ref_body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ── TABLES PERFORMANCES ──
+const PERF_ALTI = [0,500,1000,1500,2000,2500,3000,3500,4000,4500,5000,5500,6000,6500,7000,7500,8000,8500,9000,9500,10000,10500,11000];
+const PERF_TEMP = [0,5,10,15,20,25,30,35,40,45];
+
+const PERF_HES = [
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6560,6510,6450,6400,6350,6290,6230,6180,6150,6060,5980,5810,5610,5470],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6570,6510,6450,6400,6380,6300,6260,6200,6150,6080,5980,5810,5680,5450,5300],
+  [6600,6600,6600,6600,6600,6600,6600,6580,6550,6450,6420,6380,6320,6270,6210,6190,6110,6000,5850,5630,5500,5300,5180],
+  [6600,6600,6600,6600,6600,6600,6580,6550,6490,6420,6390,6350,6290,6200,6180,6090,5930,5810,5700,5500,5330,5170,5000],
+  [6600,6600,6600,6600,6600,6600,6550,6510,6450,6400,6350,6300,6200,6100,6000,5890,5760,5630,5530,5330,5200,5000,4850],
+  [6600,6600,6600,6600,6600,6580,6520,6480,6420,6380,6350,6300,6150,5900,5800,5690,5550,5430,5300,5200,5060,4870,4730],
+  [6600,6600,6600,6600,6560,6520,6450,6400,6320,6200,6100,6000,5850,5700,5600,5480,5330,5220,5110,5000,4900,null,null],
+  [6600,6600,6600,6570,6520,6420,6320,6250,6100,6000,5850,5750,5600,5500,5400,5270,null,null,null,null,null,null,null],
+  [6600,6600,6570,6510,6400,6300,6150,6000,5900,5800,5650,null,null,null,null,null,null,null,null,null,null,null,null],
+  [6600,6550,6450,6300,6200,6100,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+];
+const PERF_DES = [
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6590,6510,6410,6350,6220,6170,6000,5810,5610,5470],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6550,6460,6370,6270,6160,6010,5810,5680,5450,5300],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6550,6480,6370,6250,6190,6010,5850,5630,5500,5300,5180],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6490,6400,6270,6190,6090,5870,5700,5500,5330,5170,5000],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6580,6450,6350,6270,6190,6090,5900,5700,5530,5330,5200,5000,4850],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6550,6420,6350,6250,6170,6080,5900,5710,5520,5390,5200,5060,4870,4730],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6500,6400,6280,6180,6100,5950,5820,5700,5580,5400,5200,5000,4900,null,null],
+  [6600,6600,6600,6600,6600,6600,6550,6480,6400,6300,6100,5950,5850,5730,5600,5490,null,null,null,null,null,null,null],
+  [6600,6600,6600,6600,6600,6550,6400,6300,6150,6000,5900,null,null,null,null,null,null,null,null,null,null,null,null],
+  [6600,6600,6600,6600,6400,6300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+];
+
+const ALTI_MAX = 11123;   // altitude max autorisée (ft)
+const MASSE_MAX = 6600;   // masse max autorisée (kg)
+
+// Lecture d'un champ : NaN si vide ou négatif (jamais de valeur par défaut cachée)
+function numPos(id){const v=parseFloat(document.getElementById(id).value);return v>=0?v:NaN;}
+
+function isHorsDomaine(temp, alti) {
+  if(alti > ALTI_MAX) return true;
+  const t_limite = Math.min(45, 50 - (alti / 1000) * 3);
+  return temp > t_limite;
+}
+
+function lookupPerf(table, temp, alti) {
+  if(isHorsDomaine(temp, alti)) return null;
+  const t = Math.max(PERF_TEMP[0], Math.min(PERF_TEMP[PERF_TEMP.length-1], temp));
+  const a = Math.max(PERF_ALTI[0], Math.min(PERF_ALTI[PERF_ALTI.length-1], alti));
+
+  const ti0 = Math.max(...PERF_TEMP.map((v,i)=>v<=t?i:-1).filter(i=>i>=0));
+  const ti1 = Math.min(...PERF_TEMP.map((v,i)=>v>=t?i:999).filter(i=>i<999));
+  const ai0 = Math.max(...PERF_ALTI.map((v,i)=>v<=a?i:-1).filter(i=>i>=0));
+  const ai1 = Math.min(...PERF_ALTI.map((v,i)=>v>=a?i:999).filter(i=>i<999));
+
+  const ft = ti1!==ti0 ? (t-PERF_TEMP[ti0])/(PERF_TEMP[ti1]-PERF_TEMP[ti0]) : 0;
+  const fa = ai1!==ai0 ? (a-PERF_ALTI[ai0])/(PERF_ALTI[ai1]-PERF_ALTI[ai0]) : 0;
+
+  const v00=table[ti0][ai0], v01=table[ti0][ai1];
+  const v10=table[ti1][ai0], v11=table[ti1][ai1];
+  if(v00===null||v01===null||v10===null||v11===null) return null;
+  const val = v00*(1-ft)*(1-fa) + v01*(1-ft)*fa + v10*ft*(1-fa) + v11*ft*fa;
+  // Entre la fin de table (11 000 ft) et l'altitude max : on prolonge la pente du dernier segment
+  const last = PERF_ALTI.length-1;
+  if(alti > PERF_ALTI[last]) {
+    const p0=table[ti0][last-1], p1=table[ti1][last-1];
+    if(p0===null||p1===null) return null;
+    const prev = p0*(1-ft) + p1*ft;
+    return Math.floor(val - (prev-val)*(alti-PERF_ALTI[last])/(PERF_ALTI[last]-PERF_ALTI[last-1]));
+  }
+  return Math.round(val);
+}
+
+// Masse max admissible selon la config : avec FAS, la plus limitante des deux tables
+function masseMaxAdm(std, fas, temp, alti) {
+  const s = lookupPerf(std, temp, alti);
+  if(!fasMode) return s;
+  const f = lookupPerf(fas, temp, alti);
+  return (s === null || f === null) ? f : Math.min(s, f);
+}
+
+function updatePerfoResult(valId, badgeId, massMax, masseTotale) {
+  const el = document.getElementById(valId);
+  const badge = document.getElementById(badgeId);
+  if(massMax === undefined) {   // température ou altitude non saisie
+    el.textContent = '—'; el.className = 'perfo-result-val'; badge.innerHTML = '';
+  } else if(massMax === null) {
+    el.textContent = 'NON ASSURÉ';
+    el.className = 'perfo-result-val perfo-warn';
+    badge.innerHTML = '';
+  } else {
+    el.textContent = massMax + ' kg';
+    if(isNaN(masseTotale)) { el.className = 'perfo-result-val'; badge.innerHTML = ''; return; }
+    const ok = masseTotale <= massMax;
+    el.className = 'perfo-result-val ' + (ok ? 'perfo-ok' : 'perfo-warn');
+    badge.innerHTML = `<span class="perfo-badge ${ok?'ok':'nok'}">${ok?'✓ OK':'✗ NOK'}</span>`;
+  }
+}
+
+// ── VZ OEI INT ──
+const VZ_TEMP = [0,5,10,15,20,25,30,35,40,45];
+
+// Bloc 5200–5800 kg — altitudes jusqu'à 9500ft
+const VZ_ALTI_5500 = [0,500,1000,1500,2000,2500,3000,3500,4000,4500,5000,5500,6000,6500,7000,7500,8000,8500,9000,9500];
+const VZ_5500 = [
+  [420,420,420,420,420,420,420,420,420,405,400,400,375,300,220,180,100,50,0,-50],
+  [420,420,420,420,420,420,420,420,420,390,375,310,270,220,150,100,50,-20,-50,-120],
+  [420,420,420,420,420,420,420,420,420,350,300,225,200,130,80,20,-50,-100,-150,-200],
+  [420,420,420,420,420,420,420,375,310,250,200,175,100,50,-30,-50,-100,-170,-230,-300],
+  [420,420,420,420,420,400,325,290,210,150,100,50,-50,-50,-100,-150,-200,-270,-330,-400],
+  [420,420,420,390,300,225,200,150,100,50,-20,-75,-100,-150,-200,-250,-300,-370,-400,-450],
+  [418,380,300,250,200,125,75,40,-25,-75,-110,-175,-210,-250,-320,-380,-450,-500,-500,-550],
+  [300,210,175,100,50,0,-40,-90,-125,-150,-200,-230,-290,-300,-350,-420,-470,-500,-530,-550],
+  [190,100,50,0,-25,-75,-125,-175,-200,-225,-250,-300,-325,-350,-400,-420,-470,-500,-530,-550],
+  [25,0,-25,-50,-75,-125,-150,-175,-200,-225,-250,-300,-325,-350,-400,-420,-470,-500,-530,-550],
+];
+
+// Bloc 5800–6400 kg — altitudes jusqu'à 7500ft
+const VZ_ALTI_6000 = [0,500,1000,1500,2000,2500,3000,3500,4000,4500,5000,5500,6000,6500,7000,7500];
+const VZ_6000 = [
+  [210,210,210,200,190,190,180,175,160,150,150,125,110,70,-50,-100],
+  [210,210,210,200,190,190,180,175,160,150,120,80,0,-50,-100,-150],
+  [210,210,210,200,190,190,180,175,130,90,40,-10,-80,-100,-150,-200],
+  [210,210,210,200,190,190,180,100,60,0,-50,-90,-150,-200,-250,-300],
+  [210,210,200,200,190,130,75,25,-30,-80,-120,-180,-220,-300,-350,-400],
+  [210,210,150,110,90,10,-20,-80,-130,-190,-210,-290,-340,-400,-420,-500],
+  [190,100,50,0,-60,-100,-140,-190,-230,-295,-340,-400,-450,-500,-550,-600],
+  [50,0,-60,-90,-140,-190,-250,-290,-350,-380,-405,-480,-550,-550,-600,-650],
+  [-80,-100,-175,-200,-250,-300,-350,-400,-410,-450,-500,-520,-550,-600,-650,-650],
+  [-190,-200,-210,-250,-300,-350,-400,-420,-430,-455,-500,-520,-550,-600,-650,-650],
+];
+
+// ── Bloc 6400–6600 kg — altitudes jusqu'à 6000ft
+const VZ_ALTI_6300 = [0,500,1000,1500,2000,2500,3000,3500,4000,4500,5000,5500,6000];
+const VZ_6300 = [
+  [120,120,100,100,90,90,80,80,75,75,60,50,0],
+  [120,120,100,100,90,90,80,80,75,75,0,-30,-60],
+  [120,120,100,100,90,90,80,50,40,0,-50,-100,-150],
+  [120,120,100,100,90,90,50,10,-25,-80,-120,-180,-220],
+  [120,120,100,100,90,30,0,-50,-100,-150,-200,-260,-300],
+  [120,120,50,25,-10,-50,-100,-160,-205,-250,-305,-360,-405],
+  [70,10,-25,-75,-110,-160,-205,-265,-305,-360,-420,-475,-520],
+  [-30,-60,-110,-150,-210,-280,-315,-360,-400,-450,-500,-550,-580],
+  [-150,-180,-215,-275,-320,-395,-420,-460,-480,-520,-580,-600,-625],
+  [-250,-280,-300,-330,-380,-430,-450,-480,-500,-520,-580,-600,-625],
+];
+
+// ── TABLES FAS ──
+const PERF_HES_FAS = [
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6560,6500,6450,6400,6350,6290,6220,6190,6150,6030,5930,5810,5650,5470],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6570,6510,6460,6400,6360,6320,6260,6200,6160,6030,5920,5820,5680,5500,5310],
+  [6600,6600,6600,6600,6600,6600,6600,6580,6530,6480,6430,6360,6320,6270,6200,6130,6020,5900,5800,5670,5500,5310,5150],
+  [6600,6600,6600,6600,6600,6600,6590,6540,6490,6440,6390,6330,6290,6200,6120,6000,5830,5720,5610,5500,5330,5160,5010],
+  [6600,6600,6600,6600,6600,6600,6550,6500,6450,6390,6340,6300,6190,6080,5920,5820,5690,5570,5440,5320,5200,5030,4870],
+  [6600,6600,6600,6600,6600,6560,6510,6450,6370,6320,6240,6100,5990,5850,5710,5600,5470,5360,5240,5130,5000,4880,4710],
+  [6600,6600,6600,6600,6570,6520,6440,6350,6250,6120,6000,5880,5750,5620,5500,5400,5270,5160,5020,4930,null,null,null],
+  [6600,6600,6600,6570,6510,6400,6280,6150,6020,5850,5770,5620,5520,5420,5310,5200,null,null,null,null,null,null,null],
+  [6600,6600,6550,6430,6300,6170,6050,5900,5800,5700,5600,null,null,null,null,null,null,null,null,null,null,null,null],
+  [6590,6450,6310,6200,6080,5910,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+];
+const PERF_DES_FAS = [
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6510,6430,6390,6270,6200,6150,6020,5830,5650,5470],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6520,6470,6370,6290,6220,6150,6050,5870,5680,5500,5310],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6550,6480,6390,6290,6220,6170,6030,5880,5690,5500,5310,5150],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6600,6570,6500,6390,6290,6220,6150,6080,5890,5700,5500,5330,5160,5010],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6600,6590,6490,6400,6280,6220,6190,6090,5900,5710,5520,5330,5200,5030,4870],
+  [6600,6600,6600,6600,6600,6600,6600,6600,6580,6480,6360,6280,6180,6100,5990,5820,5710,5550,5390,5200,5050,4880,4710],
+  [6600,6600,6600,6600,6600,6600,6600,6560,6460,6350,6250,6110,6000,5900,5750,5620,5500,5390,5220,5080,4900,null,null],
+  [6600,6600,6600,6600,6600,6600,6550,6430,6320,6190,6050,5900,5800,5620,5500,5400,null,null,null,null,null,null,null],
+  [6600,6600,6600,6600,6600,6480,6300,6200,6030,5900,null,null,null,null,null,null,null,null,null,null,null,null,null],
+  [6600,6600,6600,6480,6300,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+];
+
+// Masse la plus limitante : avec FAS, jamais plus que la valeur sans FAS au même point.
+// Les valeurs FAS relevées restent telles quelles dans les tables ci-dessus.
+[[PERF_HES_FAS,PERF_HES],[PERF_DES_FAS,PERF_DES]].forEach(([fas,std])=>{
+  fas.forEach((ligne,i)=>ligne.forEach((v,j)=>{
+    if(v!==null&&std[i][j]!==null)ligne[j]=Math.min(v,std[i][j]);
+  }));
+});
+
+// VZ FAS — les 3 blocs partagent les mêmes altitudes (0→8000 ft)
+const VZ_ALTI_FAS = [0,500,1000,1500,2000,2500,3000,3500,4000,4500,5000,5500,6000,6500,7000,7500,8000];
+const VZ_5500_FAS = [
+  [320,320,320,320,320,320,320,320,320,320,320,290,210,180,100,50,0],
+  [320,320,320,320,320,320,320,310,300,290,250,200,150,90,20,-20,-90],
+  [320,320,320,320,320,320,320,300,260,205,160,100,50,0,-50,-100,-120],
+  [320,320,320,320,320,320,280,230,195,120,90,20,-10,-100,-140,-180,-210],
+  [320,320,320,310,300,250,200,150,80,30,-5,-40,-100,-180,-205,-270,-310],
+  [320,320,290,220,195,180,90,50,0,-90,-105,-180,-210,-260,-320,-370,-405],
+  [290,220,190,110,60,20,-50,-90,-110,-190,-210,-260,-320,-400,-420,-490,-590],
+  [190,110,90,0,-20,-100,-150,-200,-220,-300,-320,-400,-405,-480,-500,-550,-600],
+  [30,0,-70,-100,-170,-190,-250,-300,-370,-400,-450,-500,-505,-550,-600,-600,-650],
+  [-100,-110,-190,-210,-270,-310,-350,-390,-400,-420,-450,-500,-505,-550,-600,-600,-650],
+];
+const VZ_6000_FAS = [
+  [100,100,100,100,100,100,100,100,95,80,50,5,-20,-100,-160,-190,-205],
+  [100,100,100,100,100,100,100,70,50,30,0,-50,-100,-160,-200,-260,-300],
+  [100,100,100,100,100,100,100,40,0,-40,-100,-120,-190,-205,-280,-320,-370],
+  [100,100,100,100,100,80,20,-5,-80,-100,-180,-200,-230,-305,-370,-400,-430],
+  [100,100,100,70,30,0,-60,-100,-150,-190,-220,-300,-350,-400,-430,-505,-570],
+  [100,70,20,0,-60,-100,-150,-200,-210,-300,-330,-400,-420,-490,-530,-605,-660],
+  [30,-20,-80,-105,-170,-200,-250,-310,-350,-400,-450,-500,-570,-605,-670,-700,-780],
+  [-80,-105,-180,-200,-250,-300,-380,-405,-450,-500,-570,-600,-630,-690,-710,-790,-820],
+  [-180,-210,-300,-310,-390,-405,-480,-510,-580,-605,-640,-700,-720,-760,-800,-820,-860],
+  [-300,-350,-400,-450,-500,-530,-580,-600,-605,-630,-640,-700,-720,-760,-800,-820,-860],
+];
+const VZ_6300_FAS = [
+  [50,50,50,30,20,10,0,0,0,-10,-30,-70,-110,-180,-210,-280,-310],
+  [50,50,50,20,10,0,0,-20,-50,-70,-100,-150,-190,-220,-300,-350,-400],
+  [40,40,40,10,0,0,-10,-40,-90,-130,-190,-205,-230,-300,-360,-405,-460],
+  [40,20,20,0,-10,-40,-60,-110,-160,-200,-230,-300,-330,-400,-450,-500,-550],
+  [10,10,10,-10,-40,-70,-140,-180,-220,-240,-330,-390,-420,-490,-530,-600,-650],
+  [0,-20,-30,-100,-170,-190,-240,-290,-340,-390,-410,-480,-530,-590,-620,-700,-750],
+  [-40,-100,-150,-190,-240,-290,-340,-390,-440,-495,-560,-590,-610,-695,-720,-800,-860],
+  [-150,-190,-220,-300,-350,-400,-460,-510,-570,-600,-650,-700,-710,-780,-800,-850,-900],
+  [-250,-300,-370,-400,-450,-510,-570,-610,-660,-700,-730,-790,-800,-830,-840,-900,-920],
+  [-380,-410,-480,-520,-580,-610,-640,-670,-690,-710,-730,-790,-800,-830,-840,-900,-920],
+];
+
+const HV_FAS = [
+  {masse:5500,vmax:3,hmax:140,hmin:121},
+  {masse:5700,vmax:12,hmax:174,hmin:60},
+  {masse:5900,vmax:16,hmax:210,hmin:41},
+  {masse:6100,vmax:21,hmax:244,hmin:30},
+  {masse:6300,vmax:29,hmax:276,hmin:17},
+  {masse:6600,vmax:34,hmax:320,hmin:13},
+];
+
+// ── Thème jour / nuit (mémorisé sur le téléphone) ──
+function majBoutonTheme(){
+  const nuit=document.documentElement.dataset.theme==='nuit';
+  document.getElementById('theme_ico').textContent=nuit?'☀️':'🌙';
+  document.getElementById('theme_btn').setAttribute('aria-label',nuit?'Passer en mode jour':'Passer en mode nuit');
+}
+function toggleTheme(){
+  const nuit=document.documentElement.dataset.theme!=='nuit';
+  if(nuit)document.documentElement.dataset.theme='nuit';else delete document.documentElement.dataset.theme;
+  try{localStorage.setItem('theme_vampire',nuit?'nuit':'jour');}catch(e){}
+  majBoutonTheme();
+}
+majBoutonTheme();
+
+// ── Page figée quand tout tient à l'écran (supprime le rebond iOS) ──
+// Clavier ouvert ou page plus haute que l'écran : le défilement reste normal.
+function saisieEnCours(){const e=document.activeElement;return !!e&&/^(INPUT|SELECT)$/.test(e.tagName);}
+function pageTientALEcran(){return document.documentElement.scrollHeight<=window.innerHeight+2;}
+document.addEventListener('touchmove',e=>{
+  if(e.touches.length===1&&e.cancelable&&!saisieEnCours()&&pageTientALEcran())e.preventDefault();
+},{passive:false});
+// Clavier refermé : la page revient calée en haut
+document.addEventListener('focusout',()=>setTimeout(()=>{
+  if(!saisieEnCours()&&document.body.classList.contains('fit-tab')&&pageTientALEcran())window.scrollTo(0,0);
+},150));
+
+// ── État FAS ──
+let fasMode = false;
+try { fasMode = localStorage.getItem('fas_mode') === 'true'; } catch(e) {}
+function setFasMode(val){
+  fasMode = !!val;
+  document.getElementById('fas_off').classList.toggle('active', !fasMode);
+  document.getElementById('fas_on').classList.toggle('active', fasMode);
+  document.body.classList.toggle('fas-active', fasMode);
+  try { localStorage.setItem('fas_mode', fasMode); } catch(e) {}
+  calcPerfo();
+}
+
+function lookupVZ(table, alti_arr, temp, alti) {
+  if(isHorsDomaine(temp, alti)) return null;
+  const t = Math.max(VZ_TEMP[0], Math.min(VZ_TEMP[VZ_TEMP.length-1], temp));
+  const outOfRange = alti > alti_arr[alti_arr.length-1];
+  const a = Math.max(alti_arr[0], Math.min(alti_arr[alti_arr.length-1], alti));
+  const ti0 = Math.max(...VZ_TEMP.map((v,i)=>v<=t?i:-1).filter(i=>i>=0));
+  const ti1 = Math.min(...VZ_TEMP.map((v,i)=>v>=t?i:999).filter(i=>i<999));
+  const ai0 = Math.max(...alti_arr.map((v,i)=>v<=a?i:-1).filter(i=>i>=0));
+  const ai1 = Math.min(...alti_arr.map((v,i)=>v>=a?i:999).filter(i=>i<999));
+  const ft = ti1!==ti0 ? (t-VZ_TEMP[ti0])/(VZ_TEMP[ti1]-VZ_TEMP[ti0]) : 0;
+  const fa = ai1!==ai0 ? (a-alti_arr[ai0])/(alti_arr[ai1]-alti_arr[ai0]) : 0;
+  const v00=table[ti0][ai0], v01=table[ti0][ai1];
+  const v10=table[ti1][ai0], v11=table[ti1][ai1];
+  if(v00==null||v01==null||v10==null||v11==null) return null;
+  const val = Math.round(v00*(1-ft)*(1-fa) + v01*(1-ft)*fa + v10*ft*(1-fa) + v11*ft*fa);
+  return outOfRange ? { val, outOfRange: true } : val;
+}
+
+function calcVZ(masse, temp, alti) {
+  if(isHorsDomaine(temp, alti)) return null;
+  // Pas d'interpolation en masse — valeurs conservatives par bloc
+  if(fasMode) {
+    if(masse <= 5800) return lookupVZ(VZ_5500_FAS, VZ_ALTI_FAS, temp, alti);
+    if(masse <= 6400) return lookupVZ(VZ_6000_FAS, VZ_ALTI_FAS, temp, alti);
+    return lookupVZ(VZ_6300_FAS, VZ_ALTI_FAS, temp, alti);
+  }
+  if(masse <= 5800) return lookupVZ(VZ_5500, VZ_ALTI_5500, temp, alti);  // bloc 5200–5800 kg
+  if(masse <= 6400) return lookupVZ(VZ_6000, VZ_ALTI_6000, temp, alti);  // bloc 5800–6400 kg
+  return lookupVZ(VZ_6300, VZ_ALTI_6300, temp, alti);                     // bloc 6400–6600 kg
+}
+const DONNEES={
+  VIDE:{masse:0,type:null,max:0},PLM:{masse:95,type:'MISSILES',max:2},
+  PLR12:{masse:43,type:'ROQUETTES',max:12},PLR22:{masse:65,type:'ROQUETTES',max:22},
+  FERRY:{masse:37,type:'QTE TR0',max:365},CHAISE:{masse:66,type:'HELLFIRE',max:4},
+};
+const MUNIT={RKT:7.75,OBUS:0.55,CAISSON:3.5,HELLFIRE:47,MISTRAL:25};
+const HV=[
+  {masse:5500,vmax:3,hmax:140,hmin:130},
+  {masse:5700,vmax:12,hmax:174,hmin:60},
+  {masse:5900,vmax:16,hmax:210,hmin:41},
+  {masse:6100,vmax:21,hmax:246,hmin:30},
+  {masse:6300,vmax:29,hmax:276,hmin:18},
+  {masse:6600,vmax:34,hmax:315,hmin:13},
+];
+function interpHV(m){
+  const tbl = fasMode ? HV_FAS : HV;
+  if(m<=tbl[0].masse)return{...tbl[0]};
+  if(m>=tbl[tbl.length-1].masse)return{...tbl[tbl.length-1]};
+  for(let i=0;i<tbl.length;i++){if(m<=tbl[i].masse)return{...tbl[i]};}
+  return{...tbl[tbl.length-1]};
+}
+function updatePylon(s){
+  const elType=document.getElementById('emport_'+s);elType.dataset.type=elType.value;
+  const sel=document.getElementById('emport_'+s).value;
+  const cm=document.getElementById('cell_'+s+'_mun');
+  const lm=document.getElementById('label_'+s+'_mun');
+  const inp=document.getElementById('qte_'+s);
+  document.getElementById('max_'+s).textContent=sel==='VIDE'?'':'max '+DONNEES[sel].max;
+  document.getElementById('max_'+s).classList.remove('hit');
+  if(sel==='VIDE'){cm.style.display='none';inp.value=0;}
+  else{cm.style.display='block';lm.textContent=DONNEES[sel].type;inp.max=DONNEES[sel].max;
+    if(parseFloat(inp.value)>DONNEES[sel].max)inp.value=DONNEES[sel].max;}
+}
+// Changement d'emport : chaque type garde sa propre quantité ; à la première sélection, le maximum
+const QTE_MEMO={};
+function changeEmport(s){
+  const sel=document.getElementById('emport_'+s),inp=document.getElementById('qte_'+s);
+  const memo=QTE_MEMO[s]=QTE_MEMO[s]||{};
+  const avant=sel.dataset.type;
+  if(avant&&avant!=='VIDE'&&!isNaN(numPos('qte_'+s)))memo[avant]=inp.value;
+  if(sel.value!=='VIDE')inp.value=memo[sel.value]!==undefined?memo[sel.value]:DONNEES[sel.value].max;
+  updatePylon(s);
+}
+function capQte(s){
+  const max=DONNEES[document.getElementById('emport_'+s).value].max;
+  const inp=document.getElementById('qte_'+s);
+  const over=parseFloat(inp.value)>max;
+  if(over)inp.value=max;
+  document.getElementById('max_'+s).classList.toggle('hit',over);
+}
+function toggleTempSign(){
+  const el=document.getElementById('p_temp');
+  const v=parseFloat(el.value);
+  if(!v)return;
+  el.value=-v;
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function setStrip(id,txt,state){const e=document.getElementById(id);e.textContent=txt;e.className='ps-val '+state;}
+function getMpylon(s){
+  const sel=document.getElementById('emport_'+s).value;
+  const q=parseFloat(document.getElementById('qte_'+s).value)||0;
+  if(sel==='VIDE')return 0;
+  if(sel==='PLR12')return DONNEES.PLR12.masse+q*MUNIT.RKT;
+  if(sel==='PLM')return DONNEES.PLM.masse-(2-q)*MUNIT.MISTRAL;
+  if(sel==='PLR22')return DONNEES.PLR22.masse+q*MUNIT.RKT;
+  if(sel==='FERRY')return DONNEES.FERRY.masse+0.79*q;
+  if(sel==='CHAISE')return DONNEES.CHAISE.masse+q*MUNIT.HELLFIRE;
+  return 0;
+}
+function fP(v,d=0){return(isFinite(v)&&!isNaN(v))?v.toFixed(d):'—';}
+function calcPerfo(){
+  const g=id=>parseFloat(document.getElementById(id).value)||0;
+  const mm=g('masse_machine'),mp=g('masse_pilote'),mg=g('masse_gunner'),
+        ms=g('masse_soute'),tp=g('tro_princ'),no=g('nb_obus'),nc=g('nb_caissons');
+  const mor=getMpylon('or'),mir=getMpylon('ir'),mil=getMpylon('il'),mol=getMpylon('ol');
+  const mc=no*MUNIT.OBUS+nc*MUNIT.CAISSON;
+  const mj=mor+mir+mil+mol;
+  const sir=document.getElementById('emport_ir').value;
+  const sil=document.getElementById('emport_il').value;
+  const qir=parseFloat(document.getElementById('qte_ir').value)||0;
+  const qil=parseFloat(document.getElementById('qte_il').value)||0;
+  const tt=tp+(sir==='FERRY'?qir:0)+(sil==='FERRY'?qil:0);
+  const champs=['masse_machine','masse_pilote','masse_gunner','masse_soute','tro_princ','nb_obus','nb_caissons'];
+  ['ol','il','ir','or'].forEach(p=>{if(document.getElementById('emport_'+p).value!=='VIDE')champs.push('qte_'+p);});
+  const incomplet=champs.some(id=>isNaN(numPos(id)));
+  const mt_val=incomplet?NaN:mm+mp+mg+ms+mc+mj+tp*0.79;
+  const surmasse=mt_val>MASSE_MAX;
+  const mu='<span style="font-size:0.75rem;color:var(--muted)"> kg</span>';
+  document.getElementById('masse_or').innerHTML=`${fP(mor,1)}${mu}`;
+  document.getElementById('masse_ir').innerHTML=`${fP(mir,1)}${mu}`;
+  document.getElementById('masse_il').innerHTML=`${fP(mil,1)}${mu}`;
+  document.getElementById('masse_ol').innerHTML=`${fP(mol,1)}${mu}`;
+  document.getElementById('masse_canon').textContent=`${fP(mc,1)} kg`;
+  document.getElementById('masse_jettison').innerHTML=`${fP(mj,0)}<span style="font-size:0.75rem;color:var(--muted)"> kg</span>`;
+  document.getElementById('tro_tot').innerHTML=`${fP(tt,0)}<span style="font-size:0.75rem;color:var(--muted)"> L</span>`;
+  document.getElementById('masse_tro').innerHTML=`${fP(tt*0.79,0)}<span style="font-size:0.75rem;color:var(--muted)"> kg</span>`;
+  document.getElementById('masse_totale').innerHTML=`${fP(mt_val,0)}<span>kg</span>`;
+  document.getElementById('mt_row').classList.toggle('over',surmasse);
+  document.getElementById('mt_note').textContent=incomplet?'⚠ Saisie incomplète':surmasse?`✗ Max ${MASSE_MAX} kg dépassé de ${Math.max(1,Math.round(mt_val)-MASSE_MAX)} kg`:'';
+  const cur=(incomplet||surmasse)?{hmax:NaN,vmax:NaN,hmin:NaN}:interpHV(mt_val);
+  document.getElementById('hv_hmax').innerHTML=`${fP(cur.hmax,0)}<span> ft</span>`;
+  document.getElementById('hv_vmax').innerHTML=`${fP(cur.vmax,0)}<span> kt</span>`;
+  document.getElementById('hv_hmin').innerHTML=`${fP(cur.hmin,0)}<span> ft</span>`;
+
+  // Performances masse max
+  const temp = parseFloat(document.getElementById('p_temp').value);
+  const alti = numPos('p_alti');
+  const meteoOk = !isNaN(temp) && !isNaN(alti);
+  const desMax = meteoOk ? masseMaxAdm(PERF_DES,PERF_DES_FAS,temp,alti) : undefined;
+  const hesMax = meteoOk ? masseMaxAdm(PERF_HES,PERF_HES_FAS,temp,alti) : undefined;
+  updatePerfoResult('p_des_val','p_des_badge', desMax, mt_val);
+  updatePerfoResult('p_hes_val','p_hes_badge', hesMax, mt_val);
+
+  const note = document.getElementById('domaine_note');
+  let msg = '', bad = false;
+  if(!meteoOk) msg = '⚠ Saisir la température et l\'altitude';
+  else if(alti > ALTI_MAX) { msg = `✗ Altitude max autorisée : ${ALTI_MAX} ft`; bad = true; }
+  else if(isHorsDomaine(temp, alti)) { msg = '✗ Température hors domaine à cette altitude'; bad = true; }
+  else {
+    const n = [];
+    if(temp < 0) n.push('T < 0 °C : valeurs de la table à 0 °C');
+    if(alti > 11000) n.push('Au-dessus de 11 000 ft : valeurs prolongées, hors table');
+    if(n.length) msg = '⚠ ' + n.join(' · ');
+  }
+  note.textContent = msg;
+  note.className = 'domaine-note' + (msg ? ' show' : '') + (bad ? ' bad' : '');
+
+  // VZ OEI à l'alti saisie
+  const vzCalc = meteoOk && !incomplet;
+  const vz = !vzCalc ? undefined : surmasse ? null : calcVZ(mt_val, temp, alti);
+  const vzEl = document.getElementById('vz_val');
+  const blocLabel = mt_val <= 5800 ? '5200–5800 kg' : mt_val <= 6400 ? '5800–6400 kg' : '6400–6600 kg';
+  const fasTag = fasMode ? ' · FAS' : '';
+  document.getElementById('vz_bloc_label').textContent = !vzCalc ? 'saisie incomplète' : surmasse ? 'masse max dépassée' : `valeurs conservatives du bloc ${blocLabel}${fasTag}`;
+  if(vz === undefined) {
+    vzEl.textContent = '—';
+    vzEl.style.color = 'var(--muted)';
+  } else if(vz === null) {
+    vzEl.textContent = 'Hors domaine';
+    vzEl.style.color = 'var(--red)';
+  } else if(typeof vz === 'object' && vz.outOfRange) {
+    // au-dessus de la dernière altitude de la table, la VZ réelle est plus basse
+    vzEl.textContent = `< ${vz.val}`;
+    vzEl.style.color = 'var(--red)';
+  } else {
+    vzEl.textContent = (vz >= 0 ? '+' : '') + vz;
+    vzEl.style.color = vz >= 0 ? 'var(--accent2)' : 'var(--red)';
+  }
+
+  // Altitude max VZ = +50 ft/min
+  const alti50 = (incomplet||isNaN(temp)) ? undefined : surmasse ? null : findAltiVZ50(mt_val, temp);
+  const a50El = document.getElementById('vz_alti50_val');
+  if(alti50 === undefined) {
+    a50El.textContent = '—';
+    a50El.style.color = 'var(--muted)';
+  } else if(surmasse) {
+    a50El.textContent = 'Masse max dépassée';
+    a50El.style.color = 'var(--red)';
+    a50El.style.fontSize = '1rem';
+  } else if(alti50 === null) {
+    a50El.textContent = 'Vol en palier impossible';
+    a50El.style.color = 'var(--red)';
+    a50El.style.fontSize = '1rem';
+  } else if(alti50 === '>6000') {
+    a50El.textContent = '> 6000 ft';
+    a50El.style.color = 'var(--accent2)';
+    a50El.style.fontSize = '1.4rem';
+  } else {
+    a50El.textContent = alti50 + ' ft';
+    a50El.style.color = 'var(--accent2)';
+    a50El.style.fontSize = '1.4rem';
+  }
+
+  // Bandeau fixe
+  setStrip('ps_masse', incomplet ? '—' : (surmasse?'✗ ':'') + fP(mt_val,0), incomplet ? 'na' : surmasse ? 'nok' : 'ok');
+  [['ps_des',desMax],['ps_hes',hesMax]].forEach(([id,m]) => {
+    if(m === undefined) setStrip(id,'—','na');
+    else if(m === null) setStrip(id,'✗ HD','nok');
+    else if(incomplet) setStrip(id,m,'na');
+    else setStrip(id,(mt_val<=m?'✓ ':'✗ ')+m, mt_val<=m?'ok':'nok');
+  });
+  if(vz === undefined) setStrip('ps_vz','—','na');
+  else if(vz === null) setStrip('ps_vz','✗ HD','nok');
+  else setStrip('ps_vz', vzEl.textContent, (typeof vz !== 'object' && vz >= 0) ? 'ok' : 'nok');
+}
+
+function findAltiVZ50(masse, temp) {
+  // Sélection du bloc conservatif
+  let table, alti_arr;
+  if(fasMode) {
+    if(masse <= 5800)      { table = VZ_5500_FAS; alti_arr = VZ_ALTI_FAS; }
+    else if(masse <= 6400) { table = VZ_6000_FAS; alti_arr = VZ_ALTI_FAS; }
+    else                   { table = VZ_6300_FAS; alti_arr = VZ_ALTI_FAS; }
+  } else {
+    if(masse <= 5800)      { table = VZ_5500; alti_arr = VZ_ALTI_5500; }
+    else if(masse <= 6400) { table = VZ_6000; alti_arr = VZ_ALTI_6000; }
+    else                   { table = VZ_6300; alti_arr = VZ_ALTI_6300; }
+  }
+
+  function vzAtAlti(ai) {
+    const t = Math.max(VZ_TEMP[0], Math.min(VZ_TEMP[VZ_TEMP.length-1], temp));
+    const ti0 = Math.max(...VZ_TEMP.map((v,i)=>v<=t?i:-1).filter(i=>i>=0));
+    const ti1 = Math.min(...VZ_TEMP.map((v,i)=>v>=t?i:999).filter(i=>i<999));
+    const ft = ti1!==ti0 ? (t-VZ_TEMP[ti0])/(VZ_TEMP[ti1]-VZ_TEMP[ti0]) : 0;
+    return table[ti0][ai]*(1-ft) + table[ti1][ai]*ft;
+  }
+
+  const vzs = alti_arr.map((_,ai) => vzAtAlti(ai));
+  if(vzs[0] < 50) return null;
+  for(let ai=0; ai<alti_arr.length-1; ai++) {
+    if(vzs[ai] >= 50 && vzs[ai+1] < 50) {
+      const ratio = (vzs[ai]-50) / (vzs[ai]-vzs[ai+1]);
+      return Math.round(alti_arr[ai] + ratio*(alti_arr[ai+1]-alti_arr[ai]));
+    }
+  }
+  return `>${alti_arr[alti_arr.length-1]}`;
+}
+const PERFO_IDS=['masse_machine','masse_pilote','masse_gunner','masse_soute','tro_princ',
+  'emport_ol','qte_ol','emport_il','qte_il','emport_ir','qte_ir','emport_or','qte_or','nb_obus','nb_caissons','p_temp','p_alti'];
+document.addEventListener('change',function(e){
+  if(PERFO_IDS.includes(e.target.id)){
+    const d={};PERFO_IDS.forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.value;});
+    try{localStorage.setItem('perfo_had_vals',JSON.stringify(d));}catch(err){}
+  }
+});
+
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('perfo_strip').classList.toggle('show', id==='perfo');
+  document.body.classList.toggle('fit-tab', id==='coord');
+  window.scrollTo(0,0);
+}
+
+document.addEventListener('input',function(e){
+  if(PERFO_IDS.includes(e.target.id)){calcPerfo();const d={};PERFO_IDS.forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.value;});try{localStorage.setItem('perfo_had_vals',JSON.stringify(d));}catch(err){}}
+
+
+});
+
+// Sélection automatique au focus sur tous les inputs numériques
+document.querySelectorAll('input[type="number"]').forEach(el => {
+  el.addEventListener('focus', function() { this.select(); });
+});
+try{const s=JSON.parse(localStorage.getItem('perfo_had_vals')||'{}');if(Object.keys(s).length>0){PERFO_IDS.forEach(id=>{if(s[id]!==undefined){const el=document.getElementById(id);if(el)el.value=s[id];}});}}catch(e){}
+
+
+// ── WARN ICONS sur cases vides ──
+const WARN_IDS = [
+  'masse_machine','masse_pilote','masse_gunner','masse_soute','tro_princ',
+  'nb_obus','nb_caissons','p_temp','p_alti'
+];
+function checkWarnings(){
+  WARN_IDS.forEach(id=>{
+    const el=document.getElementById(id);
+    const icon=document.getElementById('warn_'+id);
+    if(!el||!icon)return;
+    icon.classList.toggle('visible', el.value==='');
+  });
+}
+document.addEventListener('input', checkWarnings);
+
+// ── COORD — Conversion secondes ↔ millièmes de minute ──
+// 1 minute = 60 sec = 1000 millièmes  →  millièmes = sec × 1000/60 ; sec = mill × 60/1000
+function convSecToMil(){
+  const inSec = document.getElementById('coord_sec');
+  const inMil = document.getElementById('coord_mil');
+  const v = inSec.value;
+  if(v === ''){ inMil.value = ''; inSec.classList.remove('invalid'); return; }
+  const sec = parseFloat(v);
+  if(isNaN(sec) || sec < 0 || sec >= 60){ inSec.classList.add('invalid'); inMil.value = ''; return; }
+  inSec.classList.remove('invalid');
+  const mil = Math.round(sec * 1000 / 60);
+  inMil.value = Math.min(999, mil);
+}
+function convMilToSec(){
+  const inSec = document.getElementById('coord_sec');
+  const inMil = document.getElementById('coord_mil');
+  const v = inMil.value;
+  if(v === ''){ inSec.value = ''; inMil.classList.remove('invalid'); return; }
+  const mil = parseInt(v, 10);
+  if(isNaN(mil) || mil < 0 || mil > 999){ inMil.classList.add('invalid'); inSec.value = ''; return; }
+  inMil.classList.remove('invalid');
+  const sec = mil * 60 / 1000;
+  inSec.value = sec.toFixed(2);
+}
+function buildCoordRefTable(){
+  const tbody = document.getElementById('coord_ref_body');
+  if(!tbody) return;
+  // 60 lignes (0 à 59) en 4 colonnes → 15 rangées
+  const rows = 15;
+  const cols = 4;
+  let html = '';
+  for(let r = 0; r < rows; r++){
+    html += '<tr>';
+    for(let c = 0; c < cols; c++){
+      const sec = r + c * rows;
+      const mil = Math.round(sec * 1000 / 60);
+      const mil2 = String(Math.round(mil / 10)).padStart(2,'0');
+      html += `<td class="sec">${String(sec).padStart(2,'0')}″</td><td class="mil">${mil2}</td>`;
+    }
+    html += '</tr>';
+  }
+  tbody.innerHTML = html;
+}
+buildCoordRefTable();
+
+updatePylon('or');updatePylon('ir');updatePylon('il');updatePylon('ol');
+// Restaurer état toggle FAS
+document.getElementById('fas_off').classList.toggle('active', !fasMode);
+document.getElementById('fas_on').classList.toggle('active', fasMode);
+document.body.classList.toggle('fas-active', fasMode);
+calcPerfo();
+checkWarnings();
+</script>
+<script>if('serviceWorker'in navigator){navigator.serviceWorker.register('/VAMPIRE/sw.js').then(reg=>{
+  reg.addEventListener('updatefound',()=>{
+    const newSW=reg.installing;
+    newSW.addEventListener('statechange',()=>{
+      if(newSW.state==='installed'&&navigator.serviceWorker.controller){
+        document.getElementById('update-banner').classList.add('show');
+      }
+    });
+  });
+  document.getElementById('btn-update').addEventListener('click',()=>{
+    if(reg.waiting){
+      reg.waiting.postMessage('SKIP_WAITING');
+    }
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    window.location.reload();
+  });
+}).catch(()=>{});}</script>
+<div id="update-banner">
+  <span>🔄 Mise à jour disponible</span>
+  <button id="btn-update">INSTALLER</button>
+</div>
+</body>
+</html>

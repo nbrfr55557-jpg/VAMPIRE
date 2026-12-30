@@ -206,7 +206,6 @@
   .unit-wrap { display:flex; gap:.35rem; align-items:center; }
   .unit-wrap input[type="number"] { flex:0 1 90px; min-width:0; padding-left:.2rem; padding-right:.2rem; }
   .unit-wrap .cell-unit { flex:none; font-size:.85rem; }
-  .sign-btn { flex:none; width:44px; height:44px; margin:-6px 0; border-radius:8px; border:1.5px solid rgba(var(--yellow-rgb),.5); background:transparent; color:var(--yellow); font-size:1.25rem; font-weight:700; cursor:pointer; }
   .pylon-max { font-size:.75rem; color:var(--muted); margin-top:.2rem; }
   .pylon-max.hit { color:var(--warn); font-weight:700; }
   .domaine-note { display:none; padding:.55rem 1rem; font-size:.8rem; font-weight:700; color:var(--warn); border-top:1px solid rgba(var(--warn-rgb),.25); }
@@ -266,7 +265,6 @@
   .fit input[type="number"], .fit select { min-height:32px; padding-top:0 !important; padding-bottom:0 !important; }
   .fit .unit-wrap { flex:1 0 auto; max-height:54px; }
   .fit .unit-wrap input[type="number"] { align-self:stretch; }
-  .fit .sign-btn { height:auto; min-height:32px; align-self:stretch; margin:0; }
   .fit .pylon-col { display:flex; flex-direction:column; }
   .fit .pylon-header { padding:.2rem .5rem; }
   .fit .pylon-cell { padding:.22rem .5rem .28rem; }
@@ -308,7 +306,7 @@
     header { padding-top:.3rem; padding-bottom:.25rem; } .tab-btn { padding:.25rem .1rem .2rem; } .theme-btn { height:38px; }
     .fit { gap:.3rem; padding-top:.3rem; padding-bottom:max(.3rem, env(safe-area-inset-bottom)); }
     .fit .section-header { padding:.12rem .8rem; } .fit .pylon-header { padding:.08rem .5rem; }
-    .fit input[type="number"], .fit select, .fit .sign-btn { min-height:29px; }
+    .fit input[type="number"], .fit select { min-height:29px; }
     .fit .cell, .fit .perfo-input-cell { padding:.12rem .7rem .2rem; } .fit .pylon-cell { padding:.12rem .5rem .18rem; }
     .ps-cell { padding:.15rem .2rem; } .fit .fas-toggle { padding:.25rem .7rem .2rem; } .fit .fas-btn { min-height:32px; } .fit .fas-hint { padding-bottom:.15rem; }
     .duo { display:grid; grid-template-columns:1fr 1fr; }
@@ -344,7 +342,7 @@
     <p>Compléter les cases <span class="emo emo-saisie">🟡</span></p>
   </div>
   <div class="head-right">
-    <div class="header-badge">HAD · V21</div>
+    <div class="header-badge">HAD · V22</div>
     <button type="button" class="theme-btn" id="theme_btn" onclick="toggleTheme()"><span class="emo" id="theme_ico">🌙</span></button>
   </div>
 </header>
@@ -491,7 +489,7 @@
     <div class="perfo-inputs">
       <div class="perfo-input-cell">
         <div class="cell-label">Température<span class="input-warn-icon" id="warn_p_temp">⚠️</span></div>
-        <div class="unit-wrap"><input type="number" inputmode="numeric" id="p_temp" value="20" step="any" oninput="calcPerfo()"><span class="cell-unit">°C</span><button type="button" class="sign-btn" onclick="toggleTempSign()" aria-label="Changer le signe de la température">±</button></div>
+        <div class="unit-wrap"><input type="number" inputmode="numeric" id="p_temp" value="20" min="0" max="45" step="any" onbeforeinput="if(event.data&&/[-−]/.test(event.data))event.preventDefault()" oninput="calcPerfo()"><span class="cell-unit alti-unit">°C<small>0 à 45</small></span></div>
       </div>
       <div class="perfo-input-cell">
         <div class="cell-label">Altitude densité<span class="input-warn-icon" id="warn_p_alti">⚠️</span></div>
@@ -903,13 +901,6 @@ function capQte(s){
   if(over)inp.value=max;
   document.getElementById('max_'+s).classList.toggle('hit',over);
 }
-function toggleTempSign(){
-  const el=document.getElementById('p_temp');
-  const v=parseFloat(el.value);
-  if(!v)return;
-  el.value=-v;
-  el.dispatchEvent(new Event('input',{bubbles:true}));
-}
 function setStrip(id,txt,state){const e=document.getElementById(id);e.textContent=txt;e.className='ps-val '+state;}
 function getMpylon(s){
   const sel=document.getElementById('emport_'+s).value;
@@ -958,7 +949,9 @@ function calcPerfo(){
   document.getElementById('hv_hmin').innerHTML=`${fP(cur.hmin,0)}<span> ft</span>`;
 
   // Performances masse max
-  const temp = parseFloat(document.getElementById('p_temp').value);
+  // tables de 0 à 45 °C : une température négative n'est pas calculée
+  const temp = numPos('p_temp');
+  const tempNeg = parseFloat(document.getElementById('p_temp').value) < 0;
   const alti = numPos('p_alti');
   const meteoOk = !isNaN(temp) && !isNaN(alti);
   const desMax = meteoOk ? masseMaxAdm(PERF_DES,PERF_DES_FAS,temp,alti) : undefined;
@@ -968,12 +961,12 @@ function calcPerfo(){
 
   const note = document.getElementById('domaine_note');
   let msg = '', bad = false;
-  if(!meteoOk) msg = '⚠ Saisir la température et l\'altitude';
+  if(tempNeg) { msg = '✗ Température sous 0 °C : hors tables'; bad = true; }
+  else if(!meteoOk) msg = '⚠ Saisir la température et l\'altitude';
   else if(alti > ALTI_MAX) { msg = `✗ Altitude max autorisée : ${ALTI_MAX} ft`; bad = true; }
   else if(isHorsDomaine(temp, alti)) { msg = '✗ Température hors domaine à cette altitude'; bad = true; }
   else {
     const n = [];
-    if(temp < 0) n.push('T < 0 °C : valeurs de la table à 0 °C');
     if(alti > 11000) n.push('Au-dessus de 11 000 ft : valeurs prolongées, hors table');
     if(n.length) msg = '⚠ ' + n.join(' · ');
   }

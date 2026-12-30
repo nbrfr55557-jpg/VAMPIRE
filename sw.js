@@ -1,4 +1,4 @@
-const CACHE = 'vampire-v21';
+const CACHE = 'vampire-v22';
 const FILES = ['/VAMPIRE/index.html'];
 
 self.addEventListener('install', e => {

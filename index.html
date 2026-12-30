@@ -255,7 +255,7 @@
   body.fit-tab .topbar { flex:none; }
   /* Masse et Perfo : les blocs s'étirent pour remplir l'écran, sans créer de défilement */
   body.fit-tab .tab-panel.active { flex:1 0 auto; display:flex; flex-direction:column; min-width:0; }
-  .fit { flex:1 0 auto; gap:.45rem; padding:.45rem .8rem; padding-bottom:max(.5rem, env(safe-area-inset-bottom)); }
+  .fit { flex:1 0 auto; gap:.45rem; padding:.45rem .8rem; padding-bottom:max(26px, env(safe-area-inset-bottom)); }
   .fit > .section { display:flex; flex-direction:column; flex:var(--part,1) 0 auto; }
   .fit > .section > * { flex:1 0 auto; }
   .fit > .section > .section-header, .fit > .section > .domaine-note, .fit > .section > .avertissement, .fit > .section > .fas-hint { flex:none; }
@@ -344,7 +344,7 @@
     <p>Compléter les cases <span class="emo emo-saisie">🟡</span></p>
   </div>
   <div class="head-right">
-    <div class="header-badge">HAD · V20</div>
+    <div class="header-badge">HAD · V21</div>
     <button type="button" class="theme-btn" id="theme_btn" onclick="toggleTheme()"><span class="emo" id="theme_ico">🌙</span></button>
   </div>
 </header>

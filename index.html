@@ -251,7 +251,79 @@
   @media (max-width:389px) { header { padding-left:.7rem; padding-right:.7rem; } header h1 { font-size:1.08rem; letter-spacing:.04em; } .header-badge { letter-spacing:.05em; } .head-right { gap:.4rem; } }
   /* ── Page qui tient à l'écran ── */
   html { overscroll-behavior-y:none; }
-  body.fit-tab { padding-bottom:0; min-height:0; }
+  body.fit-tab { padding-bottom:0; display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; }
+  body.fit-tab .topbar { flex:none; }
+  /* Masse et Perfo : les blocs s'étirent pour remplir l'écran, sans créer de défilement */
+  body.fit-tab .tab-panel.active { flex:1 0 auto; display:flex; flex-direction:column; min-width:0; }
+  .fit { flex:1 0 auto; gap:.45rem; padding:.45rem .8rem; padding-bottom:max(.5rem, env(safe-area-inset-bottom)); }
+  .fit > .section { display:flex; flex-direction:column; flex:var(--part,1) 0 auto; }
+  .fit > .section > * { flex:1 0 auto; }
+  .fit > .section > .section-header, .fit > .section > .domaine-note, .fit > .section > .avertissement, .fit > .section > .fas-hint { flex:none; }
+  .fit .section-header { padding:.25rem .8rem; }
+  .fit .cell, .fit .perfo-input-cell { padding:.2rem .7rem .3rem; gap:.1rem; justify-content:center; }
+  .fit .cell-label, .fit .pylon-label, .fit .rs-label { line-height:1.25; }
+  .fit .input-warn-icon { font-size:.7rem; line-height:1; margin-left:.2rem; }
+  .fit input[type="number"], .fit select { min-height:32px; padding-top:0 !important; padding-bottom:0 !important; }
+  .fit .unit-wrap { flex:1 0 auto; max-height:54px; }
+  .fit .unit-wrap input[type="number"] { align-self:stretch; }
+  .fit .sign-btn { height:auto; min-height:32px; align-self:stretch; margin:0; }
+  .fit .pylon-col { display:flex; flex-direction:column; }
+  .fit .pylon-header { padding:.2rem .5rem; }
+  .fit .pylon-cell { padding:.22rem .5rem .28rem; }
+  .fit .pylon-label { margin-bottom:.1rem !important; }
+  .fit .pylon-cell[id] { flex:1 0 auto; border-bottom:none; }
+  .fit .pylon-cell:last-child { margin-top:auto; border-top:1px solid rgba(255,255,255,.04); }
+  .fit .pylon-max { margin-top:.05rem; line-height:1.2; }
+  .fit .canon-row { padding:.25rem .7rem .35rem; align-items:center; }
+  .fit .result-sub-cell { padding:.25rem .8rem; display:flex; flex-direction:column; justify-content:center; }
+  .fit .rs-val { margin-top:0; }
+  .fit .masse-totale-row { padding:.2rem .8rem; }
+  .fit .mt-label small { margin-top:0; }
+  .fit .fas-toggle { padding:.35rem .7rem .3rem; }
+  .fit .fas-btn { padding:.2rem .5rem; min-height:34px; max-height:56px; }
+  .fit .fas-hint { padding:0 .8rem .3rem; line-height:1.25; }
+  .hv-ligne { display:grid; grid-template-columns:1fr 1fr 1fr; }
+  .hv-ligne > div { padding:.25rem .8rem; border-right:1px solid rgba(var(--red-rgb),.1); display:flex; flex-direction:column; justify-content:center; }
+  .hv-ligne > div:last-child { border-right:none; }
+  .fit .perfo-result-row { padding:.25rem .8rem; }
+  .fit #vz_val { font-size:1.7rem !important; }
+  .fit .perfo-result-val { white-space:nowrap; }
+  .fit #vz_val.texte { font:700 1.05rem Arial,sans-serif !important; letter-spacing:0; } #vz_val.texte + span { display:none; }
+  .fit #vz_alti50_val[style*="1rem"] { font:700 1rem Arial,sans-serif !important; letter-spacing:0; }
+  .fit .duo .perfo-result-label { font-size:.88rem; }
+  #p_alti { flex:1 1 0 !important; width:0; } #p_temp { flex:1 1 0 !important; width:0; }
+  .fit .perfo-result-label small { letter-spacing:-.02em; }
+  .alti-unit { display:flex; flex-direction:column; line-height:1.15; } .alti-unit small { font-size:.7rem; letter-spacing:-.03em; white-space:nowrap; }
+  .duo { display:flex; flex-direction:column; } .duo > .perfo-result-row { flex:1 0 auto; }
+  #tab-perfo .section-header { letter-spacing:.06em; white-space:nowrap; }
+  .fit .domaine-note { padding:.25rem .8rem; }
+  .avertissement { padding:.3rem .8rem; background:rgba(var(--yellow-rgb),.05); border-top:1px solid rgba(var(--yellow-rgb),.15); font-size:.75rem; line-height:1.35; color:var(--muted); }
+  .avertissement b { color:var(--text); }
+  #tab-masse .section:nth-child(1) { --part:2; } #tab-masse .section:nth-child(2) { --part:3; }
+  #tab-masse .section:nth-child(3) { --part:1; } #tab-masse .section:nth-child(4) { --part:2; }
+  #tab-perfo .fas-section, #tab-perfo .hv-section { --part:1; } #tab-perfo .fas-affects { --part:3; }
+  #tab-perfo .fas-affects:last-child { --part:2; }
+  /* Écrans courts : résultats côte à côte et en-têtes resserrés */
+  @media (max-height:739px) {
+    header { padding-top:.3rem; padding-bottom:.25rem; } .tab-btn { padding:.25rem .1rem .2rem; } .theme-btn { height:38px; }
+    .fit { gap:.3rem; padding-top:.3rem; padding-bottom:max(.3rem, env(safe-area-inset-bottom)); }
+    .fit .section-header { padding:.12rem .8rem; } .fit .pylon-header { padding:.08rem .5rem; }
+    .fit input[type="number"], .fit select, .fit .sign-btn { min-height:29px; }
+    .fit .cell, .fit .perfo-input-cell { padding:.12rem .7rem .2rem; } .fit .pylon-cell { padding:.12rem .5rem .18rem; }
+    .ps-cell { padding:.15rem .2rem; } .fit .fas-toggle { padding:.25rem .7rem .2rem; } .fit .fas-btn { min-height:32px; } .fit .fas-hint { padding-bottom:.15rem; }
+    .duo { display:grid; grid-template-columns:1fr 1fr; }
+    .duo > .perfo-result-row { flex-direction:column; align-items:flex-start; justify-content:center; padding:.15rem .7rem; border-bottom:none; }
+    .duo > .perfo-result-row:first-child { border-right:1px solid rgba(255,255,255,.06); }
+    .fit .perfo-result-val { font-size:1.25rem !important; } .fit #vz_val.texte, .fit #vz_alti50_val[style*="1rem"] { font-size:.9rem !important; }
+    .fit .duo .perfo-result-label { font-size:.8rem; } .fit .perfo-result-label small { font-size:.7rem; font-family:Arial,sans-serif; letter-spacing:0; }
+    .fit .mt-val { font-size:1.6rem; } .avertissement { font-size:.7rem; padding:.2rem .7rem; line-height:1.3; }
+  }
+  @media (min-width:385px) and (min-height:740px) {
+    .fit .cell-label, .fit .pylon-label, .fit .rs-label, .fit .hv-kp-label { font-size:.8rem; }
+    .fit input[type="number"], .fit select { font-size:1.1rem; } .fit .pylon-cell select { font-size:.95rem; }
+    .fit .rs-val { font-size:1.15rem; } .fit .mt-val { font-size:2.1rem; } .fit .hv-kp-val { font-size:1.35rem; }
+    .fit .perfo-result-val { font-size:1.5rem; }
+  }
   .emo { display:inline-block; }
   html[data-theme="nuit"] .emo { filter:grayscale(1) sepia(1) hue-rotate(80deg) saturate(1.3) brightness(.85); }
   html[data-theme="nuit"] .emo-saisie { filter:saturate(.45) brightness(.8) hue-rotate(12deg); }
@@ -263,7 +335,7 @@
 </style>
 <script>try{if(localStorage.getItem('theme_vampire')==='nuit')document.documentElement.dataset.theme='nuit';}catch(e){}</script>
 </head>
-<body>
+<body class="fit-tab">
 
 <div class="topbar">
 <header>
@@ -272,14 +344,18 @@
     <p>Compléter les cases <span class="emo emo-saisie">🟡</span></p>
   </div>
   <div class="head-right">
-    <div class="header-badge">HAD · V19</div>
+    <div class="header-badge">HAD · V20</div>
     <button type="button" class="theme-btn" id="theme_btn" onclick="toggleTheme()"><span class="emo" id="theme_ico">🌙</span></button>
   </div>
 </header>
 
 <div class="tab-bar">
-  <button class="tab-btn active" onclick="switchTab('perfo',this)">
-    <span class="tab-icon">🚁</span>
+  <button class="tab-btn active" onclick="switchTab('masse',this)">
+    <span class="tab-icon">🏋🏻‍♂️</span>
+    <span class="tab-label">Masse</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('perfo',this)">
+    <span class="tab-icon">🏅</span>
     <span class="tab-label">Perfo</span>
   </button>
   <button class="tab-btn" onclick="switchTab('coord',this)">
@@ -287,7 +363,7 @@
     <span class="tab-label">Coord</span>
   </button>
 </div>
-<div class="perfo-strip show" id="perfo_strip">
+<div class="perfo-strip" id="perfo_strip">
   <div class="ps-cell"><div class="ps-label">Masse kg</div><div class="ps-val" id="ps_masse">—</div></div>
   <div class="ps-cell"><div class="ps-label">DES max</div><div class="ps-val" id="ps_des">—</div></div>
   <div class="ps-cell"><div class="ps-label">HES max</div><div class="ps-val" id="ps_hes">—</div></div>
@@ -295,9 +371,9 @@
 </div>
 </div>
 
-<!-- ONGLET PERFO HAD -->
-<div id="tab-perfo" class="tab-panel active">
-<div class="content">
+<!-- ONGLET MASSE -->
+<div id="tab-masse" class="tab-panel active">
+<div class="content fit">
 
   <div class="section">
     <div class="section-header"><span class="emo">⚖️</span> Masses de base</div>
@@ -376,27 +452,34 @@
     </div>
   </div>
 
+</div>
+</div>
+
+<!-- ONGLET PERFO -->
+<div id="tab-perfo" class="tab-panel">
+<div class="content fit">
+
   <div class="section fas-section">
     <div class="section-header"><span class="emo">⚙️</span> Configuration FAS</div>
     <div class="fas-toggle">
       <button class="fas-btn active" id="fas_off" onclick="setFasMode(false)">Standard</button>
       <button class="fas-btn" id="fas_on" onclick="setFasMode(true)">FAS installés</button>
     </div>
-    <div class="fas-hint">Affecte H/V, performances HES/DES et VZ OEI INT ci-dessous</div>
+    <div class="fas-hint">Affecte H/V, HES/DES et VZ OEI INT</div>
   </div>
 
   <div class="section hv-section">
     <div class="section-header"><span class="emo">📈</span> Diagramme H/V Zone 7</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid rgba(var(--red-rgb),.1)">
-      <div style="padding:.7rem .9rem;border-right:1px solid rgba(var(--red-rgb),.1);display:flex;flex-direction:column;gap:.2rem">
+    <div class="hv-ligne">
+      <div>
         <div class="hv-kp-label">V1 <span class="emo">🚀</span></div>
         <div class="hv-kp-val" id="hv_vmax">—<span> kt</span></div>
       </div>
-      <div style="padding:.7rem .9rem;border-right:1px solid rgba(var(--red-rgb),.1);display:flex;flex-direction:column;gap:.2rem">
+      <div>
         <div class="hv-kp-label">HHP <span class="emo">🐦‍⬛</span></div>
         <div class="hv-kp-val" id="hv_hmax">—<span> ft</span></div>
       </div>
-      <div style="padding:.7rem .9rem;display:flex;flex-direction:column;gap:.2rem">
+      <div>
         <div class="hv-kp-label">LHP <span class="emo">🐊</span></div>
         <div class="hv-kp-val" id="hv_hmin">—<span> ft</span></div>
       </div>
@@ -412,11 +495,11 @@
       </div>
       <div class="perfo-input-cell">
         <div class="cell-label">Altitude densité<span class="input-warn-icon" id="warn_p_alti">⚠️</span></div>
-        <div class="unit-wrap"><input type="number" inputmode="numeric" id="p_alti" value="1500" min="0" max="11123" step="any" oninput="calcPerfo()"><span class="cell-unit">ft</span></div>
-        <div class="cell-unit">max 11 123 ft</div>
+        <div class="unit-wrap"><input type="number" inputmode="numeric" id="p_alti" value="1500" min="0" max="11123" step="any" oninput="calcPerfo()"><span class="cell-unit alti-unit">ft<small>max 11 123</small></span></div>
       </div>
     </div>
     <div class="domaine-note" id="domaine_note"></div>
+    <div class="duo">
     <div class="perfo-result-row">
       <div class="perfo-result-label">Stationnaire DES<small>dans l'effet de sol</small></div>
       <div style="display:flex;align-items:baseline;gap:.3rem">
@@ -431,14 +514,13 @@
         <span id="p_hes_badge"></span>
       </div>
     </div>
-    <div style="padding:.6rem 1rem;background:rgba(var(--yellow-rgb),0.05);border-top:1px solid rgba(var(--yellow-rgb),0.15);font-family:ui-monospace,'SF Mono','Courier New',monospace;font-size:0.75rem;color:var(--muted);line-height:1.5;">
-      <span class="emo">⚠️</span> Valeurs obtenues par interpolation linéaire pour des valeurs d'altitude comprises entre 0 et 11 000 ft, prolongée jusqu'à 11 123 ft — la consultation des courbes officielles reste de rigueur.
     </div>
   </div>
 
   <div class="section fas-affects">
     <div class="section-header"><span class="emo">📐</span> VZ OEI INT</div>
-    <div class="perfo-result-row" style="background:rgba(var(--accent-rgb),0.03)">
+    <div class="duo">
+    <div class="perfo-result-row">
       <div class="perfo-result-label">Vitesse verticale monomoteur<small id="vz_bloc_label">interpolée — temp et alti du bloc ci-dessus</small></div>
       <div style="display:flex;align-items:baseline;gap:.4rem">
         <div class="perfo-result-val" id="vz_val" style="font-size:2rem">—</div>
@@ -451,9 +533,8 @@
         <div class="perfo-result-val" id="vz_alti50_val" style="font-size:1.4rem">—</div>
       </div>
     </div>
-    <div style="padding:.6rem 1rem;background:rgba(var(--yellow-rgb),0.05);border-top:1px solid rgba(var(--yellow-rgb),0.15);font-family:ui-monospace,'SF Mono','Courier New',monospace;font-size:0.75rem;color:var(--muted);line-height:1.5;">
-      <span class="emo">⚠️</span> Valeurs obtenues par interpolation linéaire — la consultation des courbes officielles reste de rigueur.
     </div>
+    <div class="avertissement"><span class="emo">⚠️</span> <b>La consultation des courbes officielles reste de rigueur.</b> Valeurs obtenues par interpolation linéaire ; DES/HES : de 0 à 11 000 ft, prolongées jusqu'à 11 123 ft.</div>
   </div>
 
 </div>
@@ -903,6 +984,7 @@ function calcPerfo(){
   const vzCalc = meteoOk && !incomplet;
   const vz = !vzCalc ? undefined : surmasse ? null : calcVZ(mt_val, temp, alti);
   const vzEl = document.getElementById('vz_val');
+  vzEl.classList.toggle('texte', vz === null);
   const blocLabel = mt_val <= 5800 ? '5200–5800 kg' : mt_val <= 6400 ? '5800–6400 kg' : '6400–6600 kg';
   const fasTag = fasMode ? ' · FAS' : '';
   document.getElementById('vz_bloc_label').textContent = !vzCalc ? 'saisie incomplète' : surmasse ? 'masse max dépassée' : `valeurs conservatives du bloc ${blocLabel}${fasTag}`;
@@ -1005,7 +1087,6 @@ function switchTab(id,btn){
   document.getElementById('tab-'+id).classList.add('active');
   btn.classList.add('active');
   document.getElementById('perfo_strip').classList.toggle('show', id==='perfo');
-  document.body.classList.toggle('fit-tab', id==='coord');
   window.scrollTo(0,0);
 }
 
